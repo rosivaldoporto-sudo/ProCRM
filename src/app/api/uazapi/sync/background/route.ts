@@ -210,6 +210,18 @@ async function runBackgroundSync(
     const phone = normalizePhone(chat.phone || chat.chatid || chat.id);
     if (!phone) continue;
 
+    // O DELETE desta rota só marca o job como cancelado. Sem este teste, o
+    // loop continuaria importando até o fim.
+    const { data: jobState } = await adminDb
+      .from('uazapi_sync_jobs')
+      .select('status')
+      .eq('id', jobId)
+      .maybeSingle();
+    if (jobState?.status === 'cancelled') {
+      warnings.push('Sincronização cancelada pelo usuário.');
+      return;
+    }
+
     await adminDb
       .from('uazapi_sync_jobs')
       .update({ current_chat: phone, synced_chats: syncedCount, imported_messages: messagesImported })
@@ -336,7 +348,8 @@ async function runBackgroundSync(
       current_chat: null,
       completed_at: new Date().toISOString(),
     })
-    .eq('id', jobId);
+    .eq('id', jobId)
+    .neq('status', 'cancelled');
 }
 
 async function syncChatMessagesBackground(
