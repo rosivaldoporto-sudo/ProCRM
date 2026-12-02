@@ -67,27 +67,26 @@ export async function POST(request: Request) {
     // Written via the admin client: RLS on uazapi_config blocks
     // INSERTs for user-scoped clients (only UPDATE/USING was covered
     // by the original policy), and this state cache must survive.
+    // A linha já existe: resolveUazapiInstance() a criou (com api_token) ou
+    // ela já estava lá. Por isso usamos update — um upsert sem api_token
+    // falhava na validação NOT NULL e o estado nunca era gravado.
     const { error: upsertError } = await supabaseAdmin()
       .from('uazapi_config')
-      .upsert(
-        {
-          account_id: accountId,
-          user_id: userId,
-          instance_name: env.instanceName,
-          server_url: serverUrl,
-          status:
-            result.status === 'connected'
-              ? 'connected'
-              : result.status === 'connecting' || result.qrCode
-                ? 'qrcode'
-                : 'disconnected',
-          qr_code: qrCode,
-          connected_at:
-            result.status === 'connected' ? new Date().toISOString() : null,
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: 'account_id' }
-      );
+      .update({
+        instance_name: env.instanceName,
+        server_url: serverUrl,
+        status:
+          result.status === 'connected'
+            ? 'connected'
+            : result.status === 'connecting' || result.qrCode
+              ? 'qrcode'
+              : 'disconnected',
+        qr_code: qrCode,
+        connected_at:
+          result.status === 'connected' ? new Date().toISOString() : null,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('account_id', accountId);
     if (upsertError) {
       console.error(
         '[uazapi-connect] state upsert failed (send will report not-connected):',
