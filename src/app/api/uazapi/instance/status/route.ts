@@ -11,7 +11,7 @@ import {
 
 export async function GET() {
   try {
-    const { accountId, userId, role } = await getCurrentAccount();
+    const { accountId, role } = await getCurrentAccount();
     const mayPairDevice = canEditSettings(role);
 
     if (!uazapiEnvConfigured()) {
@@ -39,10 +39,29 @@ export async function GET() {
     }
 
     const env = uazapiEnvConfig();
-    const result = await instanceStatus({
-      serverUrl: env.serverUrl,
-      apiToken: instanceToken,
-    });
+    let result;
+    try {
+      result = await instanceStatus({
+        serverUrl: env.serverUrl,
+        apiToken: instanceToken,
+      });
+    } catch (err) {
+      // O token guardado não existe mais na Uazapi (instância recriada ou
+      // removida). Não é um erro do servidor: o usuário só precisa conectar
+      // de novo para gerar uma instância e um QR válidos.
+      console.warn(
+        '[uazapi-status] token rejeitado pela Uazapi:',
+        err instanceof Error ? err.message : err
+      );
+      return NextResponse.json({
+        connected: false,
+        configured: true,
+        status: 'disconnected',
+        reason: 'invalid_token',
+        message:
+          'A conexão do WhatsApp expirou. Clique em Conectar WhatsApp para gerar um novo QR code.',
+      });
+    }
 
     // Sync status to DB. The table's CHECK constraint only allows
     // disconnected/connected/qrcode — collapse `connecting` into
@@ -56,18 +75,16 @@ export async function GET() {
 
     const { error: upsertError } = await supabaseAdmin()
       .from('uazapi_config')
-      .upsert(
-        {
-          account_id: accountId,
-          user_id: userId,
-          status: dbStatus,
-          qr_code: result.qrCode || null,
-          connected_at:
-            result.status === 'connected' ? new Date().toISOString() : null,
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: 'account_id' }
-      );
+      // update (não upsert): o upsert valida colunas NOT NULL (instance_name,
+      // api_token) mesmo quando a linha já existe, e falhava silenciosamente.
+      .update({
+        status: dbStatus,
+        qr_code: result.qrCode || null,
+        connected_at:
+          result.status === 'connected' ? new Date().toISOString() : null,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('account_id', accountId);
     if (upsertError) {
       console.error(
         '[uazapi-status] state upsert failed (send will report not-connected):',

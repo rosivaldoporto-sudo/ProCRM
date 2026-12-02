@@ -9,7 +9,7 @@ import {
 
 export async function POST() {
   try {
-    const { accountId, userId } = await requireRole('admin');
+    const { accountId } = await requireRole('admin');
 
     const env = uazapiEnvConfig();
     if (!env.serverUrl) {
@@ -36,17 +36,15 @@ export async function POST() {
     });
 
     // Reset status (the config row is only a state cache now).
-    await supabaseAdmin().from('uazapi_config').upsert(
-      {
-        account_id: accountId,
-        user_id: userId,
+    await supabaseAdmin()
+      .from('uazapi_config')
+      .update({
         status: 'disconnected',
         qr_code: null,
         connected_at: null,
         updated_at: new Date().toISOString(),
-      },
-      { onConflict: 'account_id' }
-    );
+      })
+      .eq('account_id', accountId);
 
     return NextResponse.json({ success: true });
   } catch (error) {

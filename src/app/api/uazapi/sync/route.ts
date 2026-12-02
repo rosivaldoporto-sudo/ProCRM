@@ -102,17 +102,15 @@ export async function POST(request: Request) {
     }
     if (!stateRow || stateRow.status !== 'connected') {
       try {
-        await supabaseAdmin().from('uazapi_config').upsert(
-          {
-            account_id: accountId,
-            user_id: userId,
+        await supabaseAdmin()
+          .from('uazapi_config')
+          .update({
             status: 'connected',
             qr_code: null,
             connected_at: new Date().toISOString(),
             updated_at: new Date().toISOString(),
-          },
-          { onConflict: 'account_id' }
-        );
+          })
+          .eq('account_id', accountId);
       } catch (err) {
         console.warn('[uazapi-sync] state repair failed:', err);
       }
