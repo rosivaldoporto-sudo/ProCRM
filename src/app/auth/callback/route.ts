@@ -5,8 +5,25 @@ import { createClient } from '@/lib/supabase/server'
 // (supabase.auth.resetPasswordForEmail → redirectTo). O Supabase devolve
 // ?code=... que é trocado por uma sessão e, em seguida, o usuário é levado
 // para `next` (por padrão /reset-password).
+// Origem pública do app. Atrás do proxy da Hostinger, `request.url` traz o
+// endereço interno do servidor (ex.: 0.0.0.0:3000), então usamos a URL
+// configurada em NEXT_PUBLIC_SITE_URL e só caímos para request.url se ela
+// não existir.
+function publicOrigin(request: Request): string {
+  const configured = process.env.NEXT_PUBLIC_SITE_URL
+  if (configured) {
+    try {
+      return new URL(configured).origin
+    } catch {
+      // Configuração inválida: segue para o fallback.
+    }
+  }
+  return new URL(request.url).origin
+}
+
 export async function GET(request: Request) {
-  const { searchParams, origin } = new URL(request.url)
+  const { searchParams } = new URL(request.url)
+  const origin = publicOrigin(request)
   const code = searchParams.get('code')
   const next = searchParams.get('next') ?? '/painel'
   // Aceita apenas caminhos internos, evitando redirecionamento aberto.
