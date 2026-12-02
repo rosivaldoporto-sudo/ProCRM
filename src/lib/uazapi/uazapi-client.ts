@@ -368,7 +368,10 @@ export async function setInstanceWebhook(args: {
       url,
       events: eventList,
       enabled: true,
-      addUrlEvents: true,
+      // addUrlEvents NÃO deve ser true: a Uazapi acrescentaria "/messages" (ou
+      // "/connection") ao fim da URL, e a rota do webhook é /webhook/[accountId]
+      // — o resultado é 404 em toda entrega.
+      addUrlEvents: false,
       ...(excludeMessages?.length ? { excludeMessages } : {}),
     },
     { url, events: eventList, enabled: true },
