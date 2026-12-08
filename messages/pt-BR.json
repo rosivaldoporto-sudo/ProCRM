@@ -44,7 +44,8 @@
     "menuProfile": "Perfil",
     "menuSettings": "Configurações",
     "menuSignOut": "Sair",
-    "leadForms": "Formulários"
+    "leadForms": "Formulários",
+    "reminders": "Avisos"
   },
   "Header": {
     "dashboard": "Painel",
@@ -61,7 +62,8 @@
     "defaultAvatar": "Avatar",
     "menuProfile": "Perfil",
     "menuSettings": "Configurações",
-    "menuSignOut": "Sair"
+    "menuSignOut": "Sair",
+    "reminders": "Avisos"
   },
   "ModeToggle": {
     "switchMode": "Alternar para o modo {mode}"

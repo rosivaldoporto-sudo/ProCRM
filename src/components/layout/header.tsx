@@ -22,6 +22,7 @@ const pageTitles: Record<string, string> = {
   "/painel": "dashboard",
   "/conversas": "inbox",
   "/notificacoes": "notifications",
+  "/avisos": "reminders",
   "/contatos": "contacts",
   "/funis": "pipelines",
   "/transmissoes": "broadcasts",

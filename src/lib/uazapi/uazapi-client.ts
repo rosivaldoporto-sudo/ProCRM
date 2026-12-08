@@ -413,6 +413,8 @@ export interface SendTextMessageArgs {
    * webhook messages.
    */
   quotedMessageId?: string;
+  /** Dígitos com DDI das pessoas marcadas (somente grupos). */
+  mentions?: string[];
 }
 
 /**
@@ -424,13 +426,14 @@ export interface SendTextMessageArgs {
 export async function sendTextMessage(
   args: SendTextMessageArgs
 ): Promise<UazapiSendResult> {
-  const { serverUrl, apiToken, to, text, quotedMessageId } = args;
+  const { serverUrl, apiToken, to, text, quotedMessageId, mentions } = args;
   const url = `${serverUrl.replace(/\/+$/, '')}/send/text`;
   const body: Record<string, unknown> = {
     number: to,
     text,
   };
   if (quotedMessageId) body.quoted = quotedMessageId;
+  if (mentions && mentions.length > 0) body.mentions = mentions.join(',');
   const response = await fetch(url, {
     method: 'POST',
     headers: buildHeaders(apiToken),
@@ -1028,4 +1031,110 @@ export async function fetchProfilePhoto(args: {
     console.warn('[uazapi] fetchProfilePhoto failed:', { number, error: err });
     return null;
   }
+}
+
+
+// ============================================================
+// Groups (avisos agendados)
+// ============================================================
+
+export interface UazapiGroupParticipant {
+  jid: string;
+  phone: string;
+  name: string;
+  isAdmin: boolean;
+}
+
+export interface UazapiGroup {
+  /** JID do grupo, ex.: 120363...@g.us */
+  jid: string;
+  name: string;
+  participantCount: number | null;
+}
+
+function participantPhone(jid: string): string {
+  return jid.split('@')[0]?.replace(/\D/g, '') ?? '';
+}
+
+function mapGroup(raw: Record<string, unknown>): UazapiGroup | null {
+  const jid = String(raw.JID ?? raw.jid ?? raw.id ?? '');
+  if (!jid.endsWith('@g.us')) return null;
+  const count = raw.ParticipantCount ?? raw.participantCount;
+  return {
+    jid,
+    name: String(raw.Name ?? raw.name ?? raw.subject ?? jid),
+    participantCount: typeof count === 'number' ? count : null,
+  };
+}
+
+/**
+ * Lista os grupos da instância conectada.
+ * POST /group/list — body { limit, offset, noParticipants: true }
+ * Resposta: { groups: [{ JID, Name, ParticipantCount, ... }], pagination }
+ */
+export async function listGroups(args: {
+  serverUrl: string;
+  apiToken: string;
+}): Promise<UazapiGroup[]> {
+  const base = args.serverUrl.replace(/\/+$/, '');
+  const groups: UazapiGroup[] = [];
+  let offset = 0;
+  // Paginação: 1000 por página, no máximo 20 páginas (20 mil grupos).
+  for (let page = 0; page < 20; page++) {
+    const response = await fetch(`${base}/group/list`, {
+      method: 'POST',
+      headers: buildHeaders(args.apiToken),
+      body: JSON.stringify({ limit: 1000, offset, noParticipants: true }),
+      signal: AbortSignal.timeout(20000),
+    });
+    if (!response.ok) {
+      await throwUazapiError(response, 'Falha ao listar grupos na Uazapi');
+    }
+    const data = (await response.json()) as {
+      groups?: Array<Record<string, unknown>>;
+      pagination?: { hasMore?: boolean; nextOffset?: number };
+    };
+    for (const raw of data.groups ?? []) {
+      const group = mapGroup(raw);
+      if (group) groups.push(group);
+    }
+    if (!data.pagination?.hasMore || data.pagination.nextOffset === undefined) break;
+    offset = data.pagination.nextOffset;
+  }
+  return groups.sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+}
+
+/**
+ * Participantes de um grupo (para escolher quem marcar).
+ * POST /group/info — body { groupjid }
+ */
+export async function getGroupParticipants(args: {
+  serverUrl: string;
+  apiToken: string;
+  groupJid: string;
+}): Promise<UazapiGroupParticipant[]> {
+  const base = args.serverUrl.replace(/\/+$/, '');
+  const response = await fetch(`${base}/group/info`, {
+    method: 'POST',
+    headers: buildHeaders(args.apiToken),
+    body: JSON.stringify({ groupjid: args.groupJid }),
+    signal: AbortSignal.timeout(20000),
+  });
+  if (!response.ok) {
+    await throwUazapiError(response, 'Falha ao ler participantes do grupo');
+  }
+  const data = (await response.json()) as { Participants?: Array<Record<string, unknown>> };
+  const list: UazapiGroupParticipant[] = [];
+  for (const p of data.Participants ?? []) {
+    const jid = String(p.JID ?? '');
+    const phone = String(p.PhoneNumber ?? '').replace(/\D/g, '') || participantPhone(jid);
+    if (!phone || jid.endsWith('@lid')) continue;
+    list.push({
+      jid,
+      phone,
+      name: String(p.DisplayName ?? p.Username ?? phone),
+      isAdmin: p.IsAdmin === true || p.IsSuperAdmin === true,
+    });
+  }
+  return list.sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
 }
