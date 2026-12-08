@@ -278,13 +278,17 @@ export async function handleWebhook(request: Request, accountId?: string) {
       const phone = normalizePhone(msg.from);
       if (!phone) continue;
 
-      // Find or create contact (reuses shared dedupe logic from WhatsApp webhook)
+      // Find or create contact (reuses shared dedupe logic from WhatsApp webhook).
+      // For outbound messages the pushName is the connected account's own
+      // name (the business), not the customer's — using it would overwrite
+      // the contact's name with the business name. Only inbound messages
+      // carry the customer's pushName.
       const contact = await findOrCreateContact(
         db,
         config.account_id,
         config.user_id,
         phone,
-        msg.pushName
+        isOutbound ? undefined : msg.pushName
       );
       if (!contact) {
         console.error(
@@ -974,8 +978,11 @@ async function findOrCreateContact(
   // not usable labels — resolveContactName falls back to the phone.
   const resolvedName = resolveContactName(pushName, phone);
   if (existing) {
-    // Update name if the resolved pushname differs
-    if (resolvedName !== existing.name) {
+    // Only rename when this message actually carries the customer's
+    // pushName. Without one (outbound messages), keep the stored name
+    // instead of falling back to the phone.
+    const hasPushName = !!pushName && resolvedName !== phone;
+    if (hasPushName && resolvedName !== existing.name) {
       await db
         .from('contacts')
         .update({ name: resolvedName, updated_at: new Date().toISOString() })
