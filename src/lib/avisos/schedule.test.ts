@@ -17,6 +17,7 @@ const at = (iso: string) => new Date(iso)
 function spec(partial: Partial<ScheduleSpec> & Pick<ScheduleSpec, 'kind'>): ScheduleSpec {
   return {
     intervalValue: null,
+    weekdays: null,
     startAt: at('2026-12-10T12:00:00Z'),
     endsAt: null,
     maxRuns: null,
@@ -64,6 +65,50 @@ describe('computeNextRun', () => {
     const s = spec({ kind: 'daily', maxRuns: 3 })
     expect(computeNextRun(s, s.startAt, 3, at('2026-12-10T12:00:05Z'))).toBeNull()
     expect(computeNextRun(s, s.startAt, 2, at('2026-12-10T12:00:05Z'))).not.toBeNull()
+  })
+})
+
+describe('semanal, quinzenal e mensal (horário de Brasília)', () => {
+  // 2026-12-07 é segunda-feira. 09:00 em Brasília = 12:00Z.
+  const weekly = (weekdays: number[], interval = 1, startAt = '2026-12-07T12:00:00Z'): ScheduleSpec =>
+    spec({ kind: 'weekly', intervalValue: interval, weekdays, startAt: at(startAt) })
+
+  it('semanal em segundas e sextas: segunda → sexta → segunda', () => {
+    const s = weekly([1, 5])
+    const n1 = computeNextRun(s, s.startAt, 1, at('2026-12-07T12:00:01Z'))
+    expect(n1?.toISOString()).toBe('2026-12-11T12:00:00.000Z') // sexta
+    const n2 = computeNextRun(s, n1!, 2, at('2026-12-11T12:00:01Z'))
+    expect(n2?.toISOString()).toBe('2026-12-14T12:00:00.000Z') // segunda
+  })
+
+  it('quinzenal: pula a semana seguinte', () => {
+    const s = weekly([1], 2)
+    const n1 = computeNextRun(s, s.startAt, 1, at('2026-12-07T12:00:01Z'))
+    expect(n1?.toISOString()).toBe('2026-12-21T12:00:00.000Z')
+  })
+
+  it('primeiro envio cai no próximo dia escolhido a partir do início', () => {
+    // Início numa quarta; dias escolhidos: segunda e sexta.
+    const s = weekly([1, 5], 1, '2026-12-09T12:00:00Z')
+    expect(firstFutureRun(s, at('2026-12-08T00:00:00Z'))?.toISOString()).toBe('2026-12-11T12:00:00.000Z')
+  })
+
+  it('sem dias escolhidos não há envio', () => {
+    const s = weekly([])
+    expect(firstFutureRun(s, at('2026-12-08T00:00:00Z'))).toBeNull()
+  })
+
+  it('mensal: mesmo dia do mês', () => {
+    // Início 10/12 09:00 BRT.
+    const s = spec({ kind: 'monthly', startAt: at('2026-12-10T12:00:00Z') })
+    const n1 = computeNextRun(s, s.startAt, 1, at('2026-12-10T12:00:01Z'))
+    expect(n1?.toISOString()).toBe('2027-01-10T12:00:00.000Z')
+  })
+
+  it('mensal no dia 31 usa o último dia em meses curtos', () => {
+    const s = spec({ kind: 'monthly', startAt: at('2026-01-31T12:00:00Z') })
+    const n1 = computeNextRun(s, s.startAt, 1, at('2026-01-31T12:00:01Z'))
+    expect(n1?.toISOString()).toBe('2026-02-28T12:00:00.000Z')
   })
 })
 

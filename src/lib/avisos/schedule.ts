@@ -2,19 +2,34 @@
 // Avisos agendados — regras puras de recorrência e validação.
 // Sem I/O: tudo aqui é testável isoladamente.
 //
-// Todas as recorrências são aritméticas a partir de start_at (um
-// instante absoluto), então não dependem de fuso nem de horário de
-// verão: "todo dia às 09:00 de Brasília" é start_at às 12:00Z com
-// período de 1 dia.
+// Horários e dias são sempre de Brasília (UTC-3). O Brasil não usa
+// horário de verão desde 2019, então o deslocamento é fixo.
+//
+//   once           — uma única vez em start_at
+//   interval_hours — a cada N horas a partir de start_at
+//   daily          — todo dia no mesmo horário
+//   every_days     — a cada N dias a partir de start_at
+//   weekly         — nos dias da semana escolhidos, a cada N semanas
+//                    (N = 1 semanal, N = 2 quinzenal)
+//   monthly        — todo mês, no mesmo dia do mês de start_at
 // ============================================================
 
-export const SCHEDULE_KINDS = ['once', 'interval_hours', 'daily', 'every_days'] as const;
+export const SCHEDULE_KINDS = [
+  'once',
+  'interval_hours',
+  'daily',
+  'every_days',
+  'weekly',
+  'monthly',
+] as const;
 export type ScheduleKind = (typeof SCHEDULE_KINDS)[number];
 
 export interface ScheduleSpec {
   kind: ScheduleKind;
-  /** Horas (interval_hours) ou dias (every_days). Vazio para once/daily. */
+  /** Horas (interval_hours), dias (every_days) ou semanas (weekly). */
   intervalValue: number | null;
+  /** Dias da semana (0 = domingo … 6 = sábado). Só para weekly. */
+  weekdays: number[] | null;
   startAt: Date;
   endsAt: Date | null;
   maxRuns: number | null;
@@ -22,11 +37,15 @@ export interface ScheduleSpec {
 
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
+/** Brasília = UTC-3. */
+const BRT_OFFSET_MS = 3 * HOUR_MS;
 
-/** Duração de um passo da recorrência, em ms. null para envio único. */
+/** Duração de um passo, em ms, para recorrências por intervalo fixo. */
 export function periodMs(kind: ScheduleKind, intervalValue: number | null): number | null {
   switch (kind) {
     case 'once':
+    case 'weekly':
+    case 'monthly':
       return null;
     case 'daily':
       return DAY_MS;
@@ -37,14 +56,114 @@ export function periodMs(kind: ScheduleKind, intervalValue: number | null): numb
   }
 }
 
+/** Próxima ocorrência estritamente depois de `after`, ou null. */
+export function nextOccurrence(spec: ScheduleSpec, after: Date): Date | null {
+  const afterMs = after.getTime();
+  const startMs = spec.startAt.getTime();
+  const endMs = spec.endsAt ? spec.endsAt.getTime() : Infinity;
+  let next: number | null = null;
+
+  if (spec.kind === 'once') {
+    next = startMs > afterMs ? startMs : null;
+  } else if (spec.kind === 'weekly') {
+    next = nextWeekly(spec, afterMs);
+  } else if (spec.kind === 'monthly') {
+    next = nextMonthly(spec, afterMs);
+  } else {
+    const step = periodMs(spec.kind, spec.intervalValue);
+    if (step === null || step <= 0) return null;
+    if (startMs > afterMs) {
+      next = startMs;
+    } else {
+      const n = Math.floor((afterMs - startMs) / step) + 1;
+      next = startMs + n * step;
+    }
+  }
+
+  if (next === null || next > endMs) return null;
+  return new Date(next);
+}
+
 /**
- * Próxima execução depois de `scheduledFor` (o horário que acabou de
- * ser processado). Se o worker ficou parado e o próximo horário já
- * passou, pula as execuções perdidas e cai no primeiro horário futuro
- * da série — evita rajada de mensagens atrasadas.
+ * Data/hora de Brasília como milissegundos "de UTC": use getUTC* sobre
+ * o valor para ler dia, mês, hora etc. em Brasília.
+ */
+function toBrtLocal(ms: number): number {
+  return ms - BRT_OFFSET_MS;
+}
+
+/** Converte um horário local de Brasília (lido como UTC) para o instante real. */
+function fromBrtLocal(localMs: number): number {
+  return localMs + BRT_OFFSET_MS;
+}
+
+function timeOfDayMs(startMs: number): number {
+  const local = new Date(toBrtLocal(startMs));
+  return (
+    local.getUTCHours() * HOUR_MS +
+    local.getUTCMinutes() * 60 * 1000 +
+    local.getUTCSeconds() * 1000 +
+    local.getUTCMilliseconds()
+  );
+}
+
+function startOfBrtDayMs(ms: number): number {
+  const local = new Date(toBrtLocal(ms));
+  return Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate());
+}
+
+function nextWeekly(spec: ScheduleSpec, afterMs: number): number | null {
+  const interval = spec.intervalValue ?? 1;
+  const days = new Set((spec.weekdays ?? []).filter((d) => d >= 0 && d <= 6));
+  if (days.size === 0 || interval < 1) return null;
+
+  const startMs = spec.startAt.getTime();
+  const startDay = startOfBrtDayMs(startMs);
+  // A semana começa na segunda-feira: a contagem do intervalo (semanal ou
+  // quinzenal) parte da semana de start_at.
+  const startDow = new Date(startDay).getUTCDay();
+  const weekStart = startDay - ((startDow + 6) % 7) * DAY_MS;
+  const tod = timeOfDayMs(startMs);
+
+  const firstDay = startOfBrtDayMs(Math.max(afterMs, startMs));
+  // Limite de segurança: 52 semanas × 7 dias, com folga.
+  for (let i = 0; i < 52 * 7 + 14; i++) {
+    const dayMs = firstDay + i * DAY_MS;
+    const dow = new Date(dayMs).getUTCDay();
+    const weeksSince = Math.floor((dayMs - weekStart) / (7 * DAY_MS));
+    if (weeksSince % interval !== 0) continue;
+    if (!days.has(dow)) continue;
+    const candidate = fromBrtLocal(dayMs + tod);
+    if (candidate > afterMs && candidate >= startMs) return candidate;
+  }
+  return null;
+}
+
+function nextMonthly(spec: ScheduleSpec, afterMs: number): number | null {
+  const startMs = spec.startAt.getTime();
+  const start = new Date(toBrtLocal(startMs));
+  const startDay = start.getUTCDate();
+  const tod = timeOfDayMs(startMs);
+
+  for (let i = 0; i < 240; i++) {
+    const y = start.getUTCFullYear();
+    const m = start.getUTCMonth() + i;
+    const lastDay = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+    // Meses mais curtos usam o último dia (ex.: dia 31 vira 30 em abril).
+    const day = Math.min(startDay, lastDay);
+    const candidate = fromBrtLocal(Date.UTC(y, m, day) + tod);
+    if (candidate > afterMs && candidate >= startMs) return candidate;
+  }
+  return null;
+}
+
+/**
+ * Próxima execução depois do horário que acabou de ser processado.
+ * Se o worker ficou parado, pula as execuções perdidas e cai na primeira
+ * ocorrência futura — evita rajada de mensagens atrasadas.
  *
- * Retorna null quando a série terminou (envio único, fim, ou limite de
- * execuções atingido).
+ * Retorna null quando a série terminou (envio único, fim da série ou
+ * limite de execuções atingido).
  */
 export function computeNextRun(
   spec: ScheduleSpec,
@@ -53,17 +172,14 @@ export function computeNextRun(
   now: Date,
 ): Date | null {
   if (spec.maxRuns !== null && runCountAfter >= spec.maxRuns) return null;
-  const step = periodMs(spec.kind, spec.intervalValue);
-  if (step === null) return null;
+  const after = new Date(Math.max(scheduledFor.getTime(), now.getTime()));
+  return nextOccurrence(spec, after);
+}
 
-  let next = scheduledFor.getTime() + step;
-  if (next <= now.getTime()) {
-    // Pula as execuções perdidas: próximo múltiplo do período depois de agora.
-    const missed = Math.floor((now.getTime() - spec.startAt.getTime()) / step) + 1;
-    next = spec.startAt.getTime() + missed * step;
-  }
-  if (spec.endsAt && next > spec.endsAt.getTime()) return null;
-  return new Date(next);
+/** Primeira execução que ainda não passou, a partir de `now`. */
+export function firstFutureRun(spec: ScheduleSpec, now: Date): Date | null {
+  if (spec.maxRuns !== null && spec.maxRuns < 1) return null;
+  return nextOccurrence(spec, now);
 }
 
 export interface NoticeInput {
@@ -85,6 +201,7 @@ export const LIMITS = {
   mentionsMax: 50,
   intervalHoursMax: 8760,
   intervalDaysMax: 365,
+  intervalWeeksMax: 52,
   maxRunsMax: 100000,
 } as const;
 
@@ -99,6 +216,17 @@ export function normalizePhone(raw: string | null | undefined): string | null {
 /** JID de grupo do WhatsApp (termina em @g.us). */
 export function isGroupJid(value: string | null | undefined): boolean {
   return !!value && /^[0-9-]+@g\.us$/.test(value.trim());
+}
+
+/** Dias da semana válidos, sem repetição, em ordem (0 = domingo). */
+export function normalizeWeekdays(raw: unknown): number[] {
+  if (!Array.isArray(raw)) return [];
+  const set = new Set<number>();
+  for (const v of raw) {
+    const n = Number(v);
+    if (Number.isInteger(n) && n >= 0 && n <= 6) set.add(n);
+  }
+  return [...set].sort((a, b) => a - b);
 }
 
 /**
@@ -142,6 +270,14 @@ export function validateNoticeInput(input: NoticeInput): string[] {
       errors.push('Informe um intervalo de dias válido (mínimo 1).');
     }
   }
+  if (s.kind === 'weekly') {
+    if (!s.intervalValue || s.intervalValue < 1 || s.intervalValue > LIMITS.intervalWeeksMax) {
+      errors.push('Informe a frequência em semanas (mínimo 1).');
+    }
+    if (!s.weekdays || s.weekdays.length === 0) {
+      errors.push('Escolha pelo menos um dia da semana para o envio.');
+    }
+  }
   if (s.endsAt && s.endsAt.getTime() <= s.startAt.getTime()) {
     errors.push('A data de término deve ser depois do início.');
   }
@@ -159,20 +295,4 @@ export function buildOutgoingText(messageText: string, mentionPhones: string[]):
   if (mentionPhones.length === 0) return messageText;
   const tags = mentionPhones.map((p) => `@${p}`).join(' ');
   return `${tags}\n${messageText}`;
-}
-
-/**
- * Primeira execução que ainda não passou, a partir de `now`. Para série
- * recorrente que começou no passado, avança para o próximo horário da
- * série. Envio único no passado retorna null (a UI deve recusar).
- */
-export function firstFutureRun(spec: ScheduleSpec, now: Date): Date | null {
-  if (spec.startAt.getTime() > now.getTime()) return spec.startAt;
-  const step = periodMs(spec.kind, spec.intervalValue);
-  if (step === null) return null;
-  const n = Math.floor((now.getTime() - spec.startAt.getTime()) / step) + 1;
-  const next = new Date(spec.startAt.getTime() + n * step);
-  if (spec.endsAt && next.getTime() > spec.endsAt.getTime()) return null;
-  if (spec.maxRuns !== null && spec.maxRuns < 1) return null;
-  return next;
 }

@@ -2,6 +2,7 @@ import {
   SCHEDULE_KINDS,
   firstFutureRun,
   normalizePhone,
+  normalizeWeekdays,
   validateNoticeInput,
   type NoticeInput,
   type ScheduleKind,
@@ -24,6 +25,7 @@ export interface NoticeRecord {
   mentions: Array<{ phone: string; name: string }>
   schedule_kind: ScheduleKind
   interval_value: number | null
+  weekdays: number[] | null
   start_at: string
   next_run_at: string
   ends_at: string | null
@@ -99,6 +101,7 @@ export function parseNoticeBody(body: unknown, now: Date): ParseResult {
     schedule: {
       kind,
       intervalValue: Number.isFinite(intervalValue as number) ? (intervalValue as number) : null,
+      weekdays: kind === 'weekly' ? normalizeWeekdays(b.weekdays) : null,
       startAt,
       endsAt: endsAt && !Number.isNaN(endsAt.getTime()) ? endsAt : null,
       maxRuns: Number.isFinite(maxRuns as number) ? (maxRuns as number) : null,
@@ -142,7 +145,11 @@ export function parseNoticeBody(body: unknown, now: Date): ParseResult {
       private_name: input.privateName,
       mentions: input.mentions,
       schedule_kind: kind,
-      interval_value: kind === 'interval_hours' || kind === 'every_days' ? input.schedule.intervalValue : null,
+      interval_value:
+        kind === 'interval_hours' || kind === 'every_days' || kind === 'weekly'
+          ? input.schedule.intervalValue
+          : null,
+      weekdays: kind === 'weekly' ? input.schedule.weekdays : null,
       start_at: startAt.toISOString(),
       next_run_at: nextRun.toISOString(),
       ends_at: input.schedule.endsAt ? input.schedule.endsAt.toISOString() : null,

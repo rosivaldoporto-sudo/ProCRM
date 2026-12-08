@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { requireRole, toErrorResponse } from '@/lib/auth/account'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
 import { parseNoticeBody } from '@/lib/avisos/parse'
-import { periodMs, type ScheduleKind } from '@/lib/avisos/schedule'
+import { firstFutureRun, type ScheduleKind } from '@/lib/avisos/schedule'
 
 type Ctx = { params: Promise<{ id: string }> }
 
@@ -60,7 +60,7 @@ export async function PATCH(request: Request, { params }: Ctx) {
     const db = supabaseAdmin()
     const { data: current } = await db
       .from('scheduled_notices')
-      .select('id, status, schedule_kind, interval_value, start_at, next_run_at')
+      .select('id, status, schedule_kind, interval_value, weekdays, start_at, ends_at, max_runs, next_run_at')
       .eq('id', id)
       .eq('account_id', accountId)
       .maybeSingle()
@@ -85,12 +85,24 @@ export async function PATCH(request: Request, { params }: Ctx) {
             { status: 400 },
           )
         }
-        const step = periodMs(current.schedule_kind as ScheduleKind, (current.interval_value as number) ?? null)
-        if (step) {
-          const start = new Date(current.start_at as string).getTime()
-          const n = Math.floor((Date.now() - start) / step) + 1
-          update.next_run_at = new Date(start + n * step).toISOString()
+        const upcoming = firstFutureRun(
+          {
+            kind: current.schedule_kind as ScheduleKind,
+            intervalValue: (current.interval_value as number) ?? null,
+            weekdays: (current.weekdays as number[] | null) ?? null,
+            startAt: new Date(current.start_at as string),
+            endsAt: current.ends_at ? new Date(current.ends_at as string) : null,
+            maxRuns: (current.max_runs as number) ?? null,
+          },
+          new Date(),
+        )
+        if (!upcoming) {
+          return NextResponse.json(
+            { error: 'Esta série não tem mais envios. Edite o aviso para criar uma nova programação.' },
+            { status: 400 },
+          )
         }
+        update.next_run_at = upcoming.toISOString()
       }
     }
 
