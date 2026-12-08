@@ -121,3 +121,28 @@ export async function PATCH(request: Request, { params }: Ctx) {
     return toErrorResponse(err)
   }
 }
+
+// Exclui o aviso e o histórico de envios (DELETE). Só do próprio workspace.
+export async function DELETE(_request: Request, { params }: Ctx) {
+  try {
+    const { accountId } = await requireRole('agent')
+    const { id } = await params
+    if (!UUID.test(id)) return NextResponse.json({ error: 'Aviso não encontrado' }, { status: 404 })
+
+    const db = supabaseAdmin()
+    const { data, error } = await db
+      .from('scheduled_notices')
+      .delete()
+      .eq('id', id)
+      .eq('account_id', accountId)
+      .select('id')
+    if (error) {
+      console.error('[avisos] delete failed:', error.message)
+      return NextResponse.json({ error: 'Não foi possível excluir o aviso' }, { status: 500 })
+    }
+    if (!data || data.length === 0) return NextResponse.json({ error: 'Aviso não encontrado' }, { status: 404 })
+    return NextResponse.json({ ok: true })
+  } catch (err) {
+    return toErrorResponse(err)
+  }
+}

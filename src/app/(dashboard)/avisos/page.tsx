@@ -7,11 +7,13 @@ import {
   CalendarDays,
   CalendarRange,
   Check,
+  Copy,
   Clock,
   Loader2,
   Pause,
   Pencil,
   Play,
+  Trash2,
   Plus,
   Repeat,
   SlidersHorizontal,
@@ -399,6 +401,32 @@ export default function AvisosPage() {
     setDialogOpen(true);
   }
 
+  // Duplicar abre o formulário de criação com os mesmos dados; o início vai para 10 min à frente.
+  function openDuplicate(n: Notice) {
+    setEditingId(null);
+    const start = new Date(Date.now() + 10 * 60000).toISOString();
+    setForm({ ...noticeToForm(n), name: `${n.name} (cópia)`, startAt: isoToBrasiliaInput(start), endMode: "never", endsAt: "", maxRuns: "" });
+    setDialogOpen(true);
+  }
+
+  async function deleteNotice(n: Notice) {
+    if (!window.confirm(`Excluir o aviso "${n.name}"? O histórico de envios também será apagado e não dá para desfazer.`)) {
+      return;
+    }
+    setBusyId(n.id);
+    try {
+      const res = await fetch(`/api/avisos/${n.id}`, { method: "DELETE" });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "Não foi possível excluir o aviso");
+      toast.success("Aviso excluído");
+      await load();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Não foi possível excluir o aviso");
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   async function changeStatus(n: Notice, status: "active" | "paused" | "cancelled") {
     if (status === "cancelled" && !window.confirm(`Cancelar o aviso "${n.name}"? Ele não será mais enviado.`)) {
       return;
@@ -525,6 +553,12 @@ export default function AvisosPage() {
                     <X className="size-4" /> Cancelar
                   </Button>
                 )}
+                <Button size="sm" variant="outline" onClick={() => openDuplicate(n)} disabled={busyId === n.id}>
+                  <Copy className="size-4" /> Duplicar
+                </Button>
+                <Button size="sm" variant="ghost" className="text-destructive hover:text-destructive" onClick={() => deleteNotice(n)} disabled={busyId === n.id}>
+                  <Trash2 className="size-4" /> Excluir
+                </Button>
               </div>
             </div>
           </article>
