@@ -35,6 +35,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 // ============================================================
 // Avisos agendados: lembretes enviados pelo WhatsApp da conta para um
@@ -410,9 +411,6 @@ export default function AvisosPage() {
   }
 
   async function deleteNotice(n: Notice) {
-    if (!window.confirm(`Excluir o aviso "${n.name}"? O histórico de envios também será apagado e não dá para desfazer.`)) {
-      return;
-    }
     setBusyId(n.id);
     try {
       const res = await fetch(`/api/avisos/${n.id}`, { method: "DELETE" });
@@ -428,9 +426,6 @@ export default function AvisosPage() {
   }
 
   async function changeStatus(n: Notice, status: "active" | "paused" | "cancelled") {
-    if (status === "cancelled" && !window.confirm(`Cancelar o aviso "${n.name}"? Ele não será mais enviado.`)) {
-      return;
-    }
     setBusyId(n.id);
     try {
       const res = await fetch(`/api/avisos/${n.id}`, {
@@ -447,6 +442,16 @@ export default function AvisosPage() {
     } finally {
       setBusyId(null);
     }
+  }
+
+  const [pending, setPending] = useState<{ kind: "delete" | "cancel"; notice: Notice } | null>(null);
+
+  async function confirmPending() {
+    if (!pending) return;
+    const { kind, notice } = pending;
+    setPending(null);
+    if (kind === "delete") await deleteNotice(notice);
+    else await changeStatus(notice, "cancelled");
   }
 
   const activeCount = notices?.filter((n) => n.status === "active").length ?? 0;
@@ -549,14 +554,14 @@ export default function AvisosPage() {
                   </Button>
                 )}
                 {(n.status === "active" || n.status === "paused") && (
-                  <Button size="sm" variant="ghost" onClick={() => changeStatus(n, "cancelled")} disabled={busyId === n.id}>
+                  <Button size="sm" variant="ghost" onClick={() => setPending({ kind: "cancel", notice: n })} disabled={busyId === n.id}>
                     <X className="size-4" /> Cancelar
                   </Button>
                 )}
                 <Button size="sm" variant="outline" onClick={() => openDuplicate(n)} disabled={busyId === n.id}>
                   <Copy className="size-4" /> Duplicar
                 </Button>
-                <Button size="sm" variant="ghost" className="text-destructive hover:text-destructive" onClick={() => deleteNotice(n)} disabled={busyId === n.id}>
+                <Button size="sm" variant="ghost" className="text-destructive hover:text-destructive" onClick={() => setPending({ kind: "delete", notice: n })} disabled={busyId === n.id}>
                   <Trash2 className="size-4" /> Excluir
                 </Button>
               </div>
@@ -564,6 +569,22 @@ export default function AvisosPage() {
           </article>
         ))}
       </div>
+
+      <ConfirmDialog
+        open={pending !== null}
+        onOpenChange={(next) => {
+          if (!next) setPending(null);
+        }}
+        title={pending?.kind === "delete" ? "Excluir aviso?" : "Cancelar aviso?"}
+        description={
+          pending?.kind === "delete"
+            ? `"${pending.notice.name}" será excluído e o histórico de envios também será apagado. Não dá para desfazer.`
+            : `"${pending?.notice.name ?? ""}" não será mais enviado. Você pode criar outro aviso depois.`
+        }
+        confirmLabel={pending?.kind === "delete" ? "Excluir" : "Cancelar aviso"}
+        destructive
+        onConfirm={confirmPending}
+      />
 
       <NoticeDialog
         open={dialogOpen}
