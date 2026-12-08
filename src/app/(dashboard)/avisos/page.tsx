@@ -70,6 +70,7 @@ interface Notice {
   id: string;
   name: string;
   message_text: string;
+  message_texts: string[] | null;
   send_to_group: boolean;
   group_jid: string | null;
   group_name: string | null;
@@ -105,7 +106,7 @@ interface Participant {
 
 interface FormState {
   name: string;
-  messageText: string;
+  messages: string[];
   sendToGroup: boolean;
   groupJid: string;
   groupName: string;
@@ -141,7 +142,7 @@ const REPEAT_OPTIONS: Array<{
 
 const EMPTY_FORM: FormState = {
   name: "",
-  messageText: "",
+  messages: [""],
   sendToGroup: true,
   groupJid: "",
   groupName: "",
@@ -294,7 +295,7 @@ function noticeToForm(n: Notice): FormState {
   const endMode: EndMode = n.ends_at ? "date" : n.max_runs ? "count" : "never";
   return {
     name: n.name,
-    messageText: n.message_text,
+    messages: n.message_texts?.length ? n.message_texts : [n.message_text],
     sendToGroup: n.send_to_group,
     groupJid: n.group_jid ?? "",
     groupName: n.group_name ?? "",
@@ -344,9 +345,11 @@ function formToPayload(form: FormState) {
   }
   const isWeekly = form.repeat === "weekly" || form.repeat === "biweekly";
   const repeating = form.repeat !== "once";
+  const messages = form.messages.map((m) => m.trim()).filter(Boolean);
   return {
     name: form.name,
-    messageText: form.messageText,
+    messageText: messages[0] ?? "",
+    messages,
     sendToGroup: form.sendToGroup,
     groupJid: form.sendToGroup ? form.groupJid : null,
     groupName: form.sendToGroup ? form.groupName : null,
@@ -525,6 +528,11 @@ export default function AvisosPage() {
                 {n.status === "active" && (
                   <p className="flex items-center gap-1.5 text-sm font-medium text-primary">
                     <Clock className="size-3.5" /> Próximo envio: {formatBrasilia(n.next_run_at)}
+                  </p>
+                )}
+                {(n.message_texts?.length ?? 0) > 1 && (
+                  <p className="text-xs font-medium text-primary">
+                    {n.message_texts?.length} mensagens: uma é sorteada a cada envio
                   </p>
                 )}
                 <p className="line-clamp-2 whitespace-pre-line text-sm text-muted-foreground">{n.message_text}</p>
@@ -834,15 +842,57 @@ function NoticeDialog({ open, onOpenChange, editingId, form, setForm, saving, se
                 placeholder="Nome interno, ex.: Cobrança semanal"
                 maxLength={120}
               />
-              <Textarea
-                aria-label="Texto da mensagem"
-                rows={4}
-                value={form.messageText}
-                onChange={(e) => set("messageText", e.target.value)}
-                maxLength={4000}
-                placeholder="Escreva o aviso que será enviado"
-              />
-              <p className="text-right text-xs text-muted-foreground">{form.messageText.length}/4000</p>
+              {form.messages.map((text, index) => (
+                <div key={index} className="space-y-1">
+                  <div className="flex items-center justify-between">
+                    <Label className="text-xs text-muted-foreground">
+                      {form.messages.length > 1 ? `Mensagem ${index + 1}` : "Mensagem"}
+                    </Label>
+                    {form.messages.length > 1 && (
+                      <button
+                        type="button"
+                        aria-label={`Remover mensagem ${index + 1}`}
+                        className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-destructive"
+                        onClick={() =>
+                          set("messages", form.messages.filter((_, i) => i !== index))
+                        }
+                      >
+                        <Trash2 className="size-3.5" /> Remover
+                      </button>
+                    )}
+                  </div>
+                  <Textarea
+                    aria-label={`Texto da mensagem ${index + 1}`}
+                    rows={3}
+                    value={text}
+                    onChange={(e) =>
+                      set(
+                        "messages",
+                        form.messages.map((m, i) => (i === index ? e.target.value : m)),
+                      )
+                    }
+                    maxLength={4000}
+                    placeholder="Escreva o aviso que será enviado"
+                  />
+                  <p className="text-right text-xs text-muted-foreground">{text.length}/4000</p>
+                </div>
+              ))}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled={form.messages.length >= 20}
+                  onClick={() => set("messages", [...form.messages, ""])}
+                >
+                  <Plus className="size-4" /> Adicionar outra mensagem
+                </Button>
+                {form.messages.length > 1 && (
+                  <p className="text-xs text-muted-foreground">
+                    Uma das {form.messages.length} mensagens é sorteada a cada envio.
+                  </p>
+                )}
+              </div>
             </div>
           </section>
 

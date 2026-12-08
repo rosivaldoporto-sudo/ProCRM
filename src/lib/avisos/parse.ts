@@ -16,6 +16,7 @@ import {
 export interface NoticeRecord {
   name: string
   message_text: string
+  message_texts: string[]
   send_to_group: boolean
   group_jid: string | null
   group_name: string | null
@@ -36,6 +37,12 @@ export interface NoticeRecord {
 export type ParseResult =
   | { ok: true; record: NoticeRecord }
   | { ok: false; errors: string[] }
+
+/** Lista de mensagens do aviso; aceita `messages` (lista) ou `messageText` (única). */
+function messageList(b: Record<string, unknown>): string[] {
+  const raw = Array.isArray(b.messages) ? b.messages : [b.messageText]
+  return raw.map((m) => str(m).trim()).filter(Boolean)
+}
 
 function str(v: unknown): string {
   return typeof v === 'string' ? v : ''
@@ -91,7 +98,8 @@ export function parseNoticeBody(body: unknown, now: Date): ParseResult {
 
   const input: NoticeInput = {
     name: str(b.name).trim(),
-    messageText: str(b.messageText),
+    messageText: '',
+    messages: messageList(b),
     sendToGroup: b.sendToGroup === true,
     groupJid: optStr(b.groupJid),
     groupName: optStr(b.groupName),
@@ -138,7 +146,8 @@ export function parseNoticeBody(body: unknown, now: Date): ParseResult {
     ok: true,
     record: {
       name: input.name,
-      message_text: input.messageText,
+      message_text: input.messages[0] ?? '',
+      message_texts: input.messages,
       send_to_group: input.sendToGroup,
       group_jid: input.groupJid,
       group_name: input.groupName,
