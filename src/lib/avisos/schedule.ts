@@ -292,8 +292,14 @@ export function validateNoticeInput(input: NoticeInput): string[] {
  * Texto final enviado: as marcações (@telefone) vão no início da
  * mensagem, que é como o WhatsApp exibe a menção. Só se aplica a grupo.
  */
-export function buildOutgoingText(messageText: string, mentionPhones: string[]): string {
-  if (mentionPhones.length === 0) return messageText;
-  const tags = mentionPhones.map((p) => `@${p}`).join(' ');
-  return `${tags}\n${messageText}`;
+export function buildOutgoingText(
+  messageText: string,
+  mentionPhones: string[],
+  mentionAll = false,
+): string {
+  // WhatsApp só marca todos quando o texto contém @all.
+  const tags = [...(mentionAll ? ['@all'] : []), ...mentionPhones.map((p) => `@${p}`)];
+  if (tags.length === 0) return messageText;
+  const header = tags.join(' ');
+  return `${header}\n${messageText}`;
 }
