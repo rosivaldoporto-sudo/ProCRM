@@ -1127,8 +1127,11 @@ export async function getGroupParticipants(args: {
   const list: UazapiGroupParticipant[] = [];
   for (const p of data.Participants ?? []) {
     const jid = String(p.JID ?? '');
-    const phone = String(p.PhoneNumber ?? '').replace(/\D/g, '') || participantPhone(jid);
-    if (!phone || jid.endsWith('@lid')) continue;
+    // Participantes @lid só têm telefone se a Uazapi informar PhoneNumber;
+    // o número derivado do próprio @lid não é telefone real.
+    const explicitPhone = String(p.PhoneNumber ?? '').replace(/\D/g, '');
+    const phone = explicitPhone || (jid.endsWith('@lid') ? '' : participantPhone(jid));
+    if (!phone) continue;
     list.push({
       jid,
       phone,
