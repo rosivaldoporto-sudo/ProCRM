@@ -25,6 +25,7 @@ export interface NoticeRow {
   mentions: Array<{ phone: string; name: string }> | null
   schedule_kind: ScheduleKind
   interval_value: number | null
+  weekdays: number[] | null
   start_at: string
   next_run_at: string
   ends_at: string | null
@@ -59,6 +60,7 @@ export async function runDueNotices(
     const spec = {
       kind: row.schedule_kind,
       intervalValue: row.interval_value,
+      weekdays: row.weekdays,
       startAt: new Date(row.start_at),
       endsAt: row.ends_at ? new Date(row.ends_at) : null,
       maxRuns: row.max_runs,
