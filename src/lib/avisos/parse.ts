@@ -23,6 +23,7 @@ export interface NoticeRecord {
   private_phone: string | null
   private_name: string | null
   mentions: Array<{ phone: string; name: string }>
+  mention_all: boolean
   schedule_kind: ScheduleKind
   interval_value: number | null
   weekdays: number[] | null
@@ -98,6 +99,7 @@ export function parseNoticeBody(body: unknown, now: Date): ParseResult {
     privatePhone: privatePhone,
     privateName: optStr(b.privateName),
     mentions,
+    mentionAll: b.mentionAll === true && b.sendToGroup === true,
     schedule: {
       kind,
       intervalValue: Number.isFinite(intervalValue as number) ? (intervalValue as number) : null,
@@ -144,6 +146,7 @@ export function parseNoticeBody(body: unknown, now: Date): ParseResult {
       private_phone: input.privatePhone,
       private_name: input.privateName,
       mentions: input.mentions,
+      mention_all: input.mentionAll,
       schedule_kind: kind,
       interval_value:
         kind === 'interval_hours' || kind === 'every_days' || kind === 'weekly'

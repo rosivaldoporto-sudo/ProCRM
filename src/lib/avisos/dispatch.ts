@@ -23,6 +23,7 @@ export interface NoticeRow {
   send_to_private: boolean
   private_phone: string | null
   mentions: Array<{ phone: string; name: string }> | null
+  mention_all: boolean | null
   schedule_kind: ScheduleKind
   interval_value: number | null
   weekdays: number[] | null
@@ -99,7 +100,7 @@ async function sendNotice(
   scheduledFor: Date,
   now: Date,
 ): Promise<{ sent: number; failed: number }> {
-  const targets: Array<{ target: 'group' | 'private'; to: string; text: string; mentions?: string[] }> = []
+  const targets: Array<{ target: 'group' | 'private'; to: string; text: string; mentions?: string[]; mentionAll?: boolean }> = []
   const mentionPhones = (row.mentions ?? []).map((m) => m.phone)
 
   if (row.send_to_group && row.group_jid) {
@@ -108,6 +109,7 @@ async function sendNotice(
       to: row.group_jid,
       text: buildOutgoingText(row.message_text, mentionPhones),
       mentions: mentionPhones,
+      mentionAll: row.mention_all === true,
     })
   }
   if (row.send_to_private && row.private_phone) {
@@ -139,6 +141,7 @@ async function sendNotice(
           to: t.to,
           text: t.text,
           mentions: t.mentions,
+          mentionAll: t.mentionAll,
         })
         status = 'sent'
         messageId = res.messageId || null

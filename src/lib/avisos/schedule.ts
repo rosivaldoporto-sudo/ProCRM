@@ -192,6 +192,7 @@ export interface NoticeInput {
   privatePhone: string | null;
   privateName: string | null;
   mentions: Array<{ phone: string; name: string }>;
+  mentionAll: boolean;
   schedule: ScheduleSpec;
 }
 
