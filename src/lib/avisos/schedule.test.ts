@@ -152,6 +152,10 @@ describe('buildOutgoingText', () => {
   it('sem menções devolve o texto original', () => {
     expect(buildOutgoingText('Oi', [])).toBe('Oi')
   })
+  it('marcar todos põe @all no início do texto', () => {
+    expect(buildOutgoingText('Oi', [], true)).toBe('@all\nOi')
+    expect(buildOutgoingText('Oi', ['5571999999999'], true)).toBe('@all @5571999999999\nOi')
+  })
 })
 
 function baseInput(over: Partial<NoticeInput> = {}): NoticeInput {

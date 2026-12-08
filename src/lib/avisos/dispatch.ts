@@ -107,7 +107,7 @@ async function sendNotice(
     targets.push({
       target: 'group',
       to: row.group_jid,
-      text: buildOutgoingText(row.message_text, mentionPhones),
+      text: buildOutgoingText(row.message_text, mentionPhones, row.mention_all === true),
       mentions: mentionPhones,
       mentionAll: row.mention_all === true,
     })
