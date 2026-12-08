@@ -10,6 +10,7 @@ import { useUnreadIndicators } from "@/hooks/use-unread-indicators";
 import { useUnreadNotifications } from "@/hooks/use-unread-notifications";
 import {
   Bell,
+  CalendarClock,
   Bot,
   Crown,
   GitBranch,
@@ -96,6 +97,7 @@ const navItems: NavItem[] = [
   { href: "/painel", labelKey: "dashboard", icon: LayoutDashboard },
   { href: "/conversas", labelKey: "inbox", icon: MessageSquare },
   { href: "/notificacoes", labelKey: "notifications", icon: Bell },
+  { href: "/avisos", labelKey: "reminders", icon: CalendarClock },
   { href: "/contatos", labelKey: "contacts", icon: Users },
   { href: "/funis", labelKey: "pipelines", icon: GitBranch },
   { href: "/transmissoes", labelKey: "broadcasts", icon: Radio },
