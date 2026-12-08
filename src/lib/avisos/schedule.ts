@@ -185,6 +185,8 @@ export function firstFutureRun(spec: ScheduleSpec, now: Date): Date | null {
 export interface NoticeInput {
   name: string;
   messageText: string;
+  /** Mensagens possíveis; uma é sorteada a cada envio. */
+  messages: string[];
   sendToGroup: boolean;
   groupJid: string | null;
   groupName: string | null;
@@ -199,6 +201,7 @@ export interface NoticeInput {
 export const LIMITS = {
   nameMax: 120,
   messageMax: 4000,
+  messagesMax: 20,
   mentionsMax: 50,
   intervalHoursMax: 8760,
   intervalDaysMax: 365,
@@ -237,11 +240,12 @@ export function normalizeWeekdays(raw: unknown): number[] {
 export function validateNoticeInput(input: NoticeInput): string[] {
   const errors: string[] = [];
   const name = input.name.trim();
-  const text = input.messageText.trim();
+  const texts = input.messages.map((m) => m.trim()).filter(Boolean);
 
   if (!name || name.length > LIMITS.nameMax) errors.push('Informe um nome de até 120 caracteres.');
-  if (!text) errors.push('Escreva a mensagem.');
-  if (text.length > LIMITS.messageMax) errors.push('A mensagem passou de 4000 caracteres.');
+  if (texts.length === 0) errors.push('Escreva a mensagem.');
+  if (texts.length > LIMITS.messagesMax) errors.push(`Você pode cadastrar no máximo ${LIMITS.messagesMax} mensagens.`);
+  if (texts.some((t) => t.length > LIMITS.messageMax)) errors.push('A mensagem passou de 4000 caracteres.');
 
   if (!input.sendToGroup && !input.sendToPrivate) {
     errors.push('Escolha pelo menos um destino: grupo, privado ou os dois.');
@@ -292,6 +296,13 @@ export function validateNoticeInput(input: NoticeInput): string[] {
  * Texto final enviado: as marcações (@telefone) vão no início da
  * mensagem, que é como o WhatsApp exibe a menção. Só se aplica a grupo.
  */
+/** Sorteia uma das mensagens (uniforme). Lista vazia devolve string vazia. */
+export function pickMessage(messages: string[], random: () => number = Math.random): string {
+  if (messages.length === 0) return '';
+  const index = Math.floor(random() * messages.length);
+  return messages[Math.min(index, messages.length - 1)];
+}
+
 export function buildOutgoingText(
   messageText: string,
   mentionPhones: string[],

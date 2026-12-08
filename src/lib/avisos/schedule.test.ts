@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   buildOutgoingText,
+  pickMessage,
   computeNextRun,
   firstFutureRun,
   isGroupJid,
@@ -163,6 +164,7 @@ function baseInput(over: Partial<NoticeInput> = {}): NoticeInput {
     name: 'Lembrete',
     mentionAll: false,
     messageText: 'Pagar fornecedor',
+    messages: ['Pagar fornecedor'],
     sendToGroup: true,
     groupJid: '120363153742561022@g.us',
     groupName: 'Equipe',
@@ -199,6 +201,7 @@ describe('parseNoticeBody', () => {
   const body = {
     name: 'Cobrança',
     messageText: 'Lembrar os clientes',
+    messages: ['Lembrar os clientes'],
     sendToGroup: true,
     groupJid: '120363153742561022@g.us',
     groupName: 'Equipe',
@@ -236,5 +239,20 @@ describe('parseNoticeBody', () => {
   it('recusa tipo de repetição desconhecido', () => {
     const r = parseNoticeBody({ ...body, scheduleKind: 'hourly_forever' }, now)
     expect(r.ok).toBe(false)
+  })
+})
+
+describe('pickMessage', () => {
+  it('lista vazia devolve string vazia', () => {
+    expect(pickMessage([])).toBe('')
+  })
+  it('uma mensagem é sempre a mesma', () => {
+    expect(pickMessage(['Oi'], () => 0.99)).toBe('Oi')
+  })
+  it('sorteia de forma uniforme entre as mensagens', () => {
+    const msgs = ['A', 'B', 'C']
+    expect(pickMessage(msgs, () => 0)).toBe('A')
+    expect(pickMessage(msgs, () => 0.5)).toBe('B')
+    expect(pickMessage(msgs, () => 0.999)).toBe('C')
   })
 })

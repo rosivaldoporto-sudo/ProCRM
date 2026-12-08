@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { sendTextMessage } from '@/lib/uazapi/uazapi-client'
 import { resolveUazapiInstance } from '@/lib/uazapi/runtime-config'
-import { computeNextRun, buildOutgoingText, type ScheduleKind } from './schedule'
+import { computeNextRun, buildOutgoingText, pickMessage, type ScheduleKind } from './schedule'
 
 // ============================================================
 // Envio dos avisos agendados. Usado pelo worker GET /api/avisos/cron.
@@ -18,6 +18,7 @@ export interface NoticeRow {
   id: string
   account_id: string
   message_text: string
+  message_texts: string[] | null
   send_to_group: boolean
   group_jid: string | null
   send_to_private: boolean
@@ -102,18 +103,19 @@ async function sendNotice(
 ): Promise<{ sent: number; failed: number }> {
   const targets: Array<{ target: 'group' | 'private'; to: string; text: string; mentions?: string[]; mentionAll?: boolean }> = []
   const mentionPhones = (row.mentions ?? []).map((m) => m.phone)
+  const messageText = pickMessage(row.message_texts?.length ? row.message_texts : [row.message_text])
 
   if (row.send_to_group && row.group_jid) {
     targets.push({
       target: 'group',
       to: row.group_jid,
-      text: buildOutgoingText(row.message_text, mentionPhones, row.mention_all === true),
+      text: buildOutgoingText(messageText, mentionPhones, row.mention_all === true),
       mentions: mentionPhones,
       mentionAll: row.mention_all === true,
     })
   }
   if (row.send_to_private && row.private_phone) {
-    targets.push({ target: 'private', to: row.private_phone, text: row.message_text })
+    targets.push({ target: 'private', to: row.private_phone, text: messageText })
   }
 
   let instance: Awaited<ReturnType<typeof resolveUazapiInstance>> | null = null
