@@ -415,6 +415,8 @@ export interface SendTextMessageArgs {
   quotedMessageId?: string;
   /** Dígitos com DDI das pessoas marcadas (somente grupos). */
   mentions?: string[];
+  /** Marca todos do grupo (somente grupos). Campo não verificado na doc da Uazapi. */
+  mentionAll?: boolean;
 }
 
 /**
@@ -434,6 +436,7 @@ export async function sendTextMessage(
   };
   if (quotedMessageId) body.quoted = quotedMessageId;
   if (mentions && mentions.length > 0) body.mentions = mentions.join(',');
+  if (args.mentionAll) body.mentionsEveryOne = true;
   const response = await fetch(url, {
     method: 'POST',
     headers: buildHeaders(apiToken),
@@ -1135,7 +1138,7 @@ export async function getGroupParticipants(args: {
     list.push({
       jid,
       phone,
-      name: String(p.DisplayName ?? p.Username ?? phone),
+      name: String(p.DisplayName || p.Username || phone),
       isAdmin: p.IsAdmin === true || p.IsSuperAdmin === true,
     });
   }

@@ -74,6 +74,7 @@ interface Notice {
   private_phone: string | null;
   private_name: string | null;
   mentions: Mention[];
+  mention_all: boolean;
   schedule_kind: ApiKind;
   interval_value: number | null;
   weekdays: number[] | null;
@@ -109,6 +110,7 @@ interface FormState {
   privatePhone: string;
   privateName: string;
   mentions: Mention[];
+  mentionAll: boolean;
   repeat: RepeatKind;
   weeks: string; // semanal: a cada N semanas
   weekdays: number[];
@@ -144,6 +146,7 @@ const EMPTY_FORM: FormState = {
   privatePhone: "",
   privateName: "",
   mentions: [],
+  mentionAll: false,
   repeat: "once",
   weeks: "1",
   weekdays: [],
@@ -296,6 +299,7 @@ function noticeToForm(n: Notice): FormState {
     privatePhone: n.private_phone ?? "",
     privateName: n.private_name ?? "",
     mentions: n.mentions ?? [],
+    mentionAll: n.mention_all === true,
     repeat,
     weeks,
     weekdays: n.weekdays ?? [],
@@ -347,6 +351,7 @@ function formToPayload(form: FormState) {
     privatePhone: form.sendToPrivate ? form.privatePhone : null,
     privateName: form.sendToPrivate ? form.privateName : null,
     mentions: form.sendToGroup ? form.mentions : [],
+    mentionAll: form.sendToGroup && form.mentionAll,
     scheduleKind,
     intervalValue,
     weekdays: isWeekly ? form.weekdays : null,
@@ -490,6 +495,9 @@ export default function AvisosPage() {
                   </p>
                 )}
                 <p className="line-clamp-2 whitespace-pre-line text-sm text-muted-foreground">{n.message_text}</p>
+                {n.mention_all && (
+                  <p className="text-xs text-muted-foreground">Marca todos do grupo</p>
+                )}
                 {n.mentions?.length > 0 && (
                   <p className="text-xs text-muted-foreground">
                     Marca {n.mentions.length} pessoa(s): {n.mentions.map((m) => m.name).join(", ")}
@@ -852,6 +860,15 @@ function NoticeDialog({ open, onOpenChange, editingId, form, setForm, saving, se
                     )}
                     {participants && (
                       <>
+                        <label className="flex items-center gap-2 rounded-lg bg-background px-2 py-1.5 text-sm">
+                          <input
+                            type="checkbox"
+                            checked={form.mentionAll}
+                            onChange={(e) => set("mentionAll", e.target.checked)}
+                          />
+                          <span className="font-medium">Marcar todos do grupo</span>
+                          <span className="text-xs text-muted-foreground">({participants.length} participantes)</span>
+                        </label>
                         <Input
                           placeholder="Buscar pelo nome ou número"
                           value={memberSearch}
@@ -880,7 +897,10 @@ function NoticeDialog({ open, onOpenChange, editingId, form, setForm, saving, se
                                 >
                                   {checked && <Check className="size-3" />}
                                 </span>
-                                <span className="min-w-0 flex-1 truncate">{p.name}</span>
+                                <span className="min-w-0 flex-1">
+                                  <span className="block truncate">{p.name}</span>
+                                  <span className="block truncate text-[11px] text-muted-foreground">+{p.phone}</span>
+                                </span>
                                 {p.isAdmin && <span className="text-[10px] uppercase text-muted-foreground">admin</span>}
                               </button>
                             );

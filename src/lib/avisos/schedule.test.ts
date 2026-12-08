@@ -157,6 +157,7 @@ describe('buildOutgoingText', () => {
 function baseInput(over: Partial<NoticeInput> = {}): NoticeInput {
   return {
     name: 'Lembrete',
+    mentionAll: false,
     messageText: 'Pagar fornecedor',
     sendToGroup: true,
     groupJid: '120363153742561022@g.us',
