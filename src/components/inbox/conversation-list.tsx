@@ -475,7 +475,7 @@ export function ConversationList({
     // w-full on mobile so the list occupies the whole viewport when it's
     // the single pane showing; fixed 320px on desktop where it shares the
     // row with the thread + contact sidebar.
-    <div className="border-border bg-background flex h-full w-full flex-col border-r lg:w-80">
+    <div className="border-border bg-background flex h-full w-full min-w-0 flex-col border-r">
       {/* New Conversation Dialog */}
       <NewConversationDialog
         open={newConvOpen}

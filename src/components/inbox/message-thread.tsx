@@ -1358,9 +1358,12 @@ export function MessageThread({
     // Issue #257.
     <div className={cn('flex min-w-0 flex-1 flex-col', DOODLE_BG_CLASSES)}>
       {/* Header — solid card surface sits on top of the doodle so the
-          name/avatar/dropdowns stay legible. */}
-      <div className="flex min-h-[60px] items-center justify-between gap-1 border-b border-border bg-background px-2 py-2 sm:gap-2 sm:px-4 sm:py-3">
-        <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-3">
+          name/avatar/dropdowns stay legible. Colunas laterais largas
+          podem estreitar a conversa: aí os controles descem para uma
+          segunda linha em vez de cobrir o nome. */}
+      <div className="@container shrink-0">
+      <div className="flex min-h-[60px] items-center justify-between gap-1 border-b border-border bg-background px-2 py-2 sm:gap-2 sm:px-4 sm:py-3 lg:@max-xl:flex-wrap lg:@max-xl:justify-end">
+        <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-3 lg:@max-xl:basis-full">
           {/* Back-to-list button — mobile only. Hidden on lg+ where the
               conversation list is always visible next to the thread.
               44px hit target per Apple HIG. */}
@@ -1594,6 +1597,7 @@ export function MessageThread({
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
+      </div>
       </div>
 
       {/* Messages Area */}
