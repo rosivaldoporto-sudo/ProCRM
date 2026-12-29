@@ -31,14 +31,16 @@ interface KindTheme {
 }
 
 const KIND_THEME: Record<ActivityKind, KindTheme> = {
-  message: { icon: MessageSquare, badge: 'bg-info/10 text-info-ink' },
-  contact: { icon: UserPlus, badge: 'bg-primary/10 text-primary' },
+  message: { icon: MessageSquare, badge: 'bg-success/10 text-success-ink' },
+  contact: { icon: UserPlus, badge: 'bg-info/10 text-info-ink' },
   deal: { icon: Briefcase, badge: 'bg-primary/10 text-primary' },
   broadcast: { icon: Radio, badge: 'bg-warning/10 text-warning-ink' },
-  automation: { icon: Zap, badge: 'bg-success/10 text-success-ink' },
+  automation: { icon: Zap, badge: 'bg-primary/10 text-primary' },
 }
 
 import { useTranslations } from 'next-intl'
+
+const KINDS = Object.keys(KIND_THEME) as ActivityKind[]
 
 export function ActivityFeed({ items, loading }: ActivityFeedProps) {
   const t = useTranslations('Dashboard.activityFeed')
@@ -46,9 +48,13 @@ export function ActivityFeed({ items, loading }: ActivityFeedProps) {
   // dominating vertical real estate. User expands explicitly via the
   // footer control when they want deeper history.
   const [pageSize, setPageSize] = useState<PageSize>(5)
+  const [kind, setKind] = useState<ActivityKind | null>(null)
 
-  const totalLoaded = items?.length ?? 0
-  const visible = items?.slice(0, pageSize) ?? []
+  const kinds = KINDS.filter((k) => items?.some((it) => it.kind === k))
+  const matching = items?.filter((it) => !kind || it.kind === kind)
+
+  const totalLoaded = matching?.length ?? 0
+  const visible = matching?.slice(0, pageSize) ?? []
   // A size option is "useful" if picking it would reveal rows the
   // smaller option doesn't already show. With PAGE_SIZES=[5,10,20,50]:
   // "10" is useful only once we've loaded ≥6 items, "20" once ≥11, etc.
@@ -59,7 +65,7 @@ export function ActivityFeed({ items, loading }: ActivityFeedProps) {
   return (
     <section className="rounded-xl border border-transparent bg-card">
       <header className="flex items-center justify-between border-b border-border px-5 py-4">
-        <h2 className="text-sm font-semibold text-foreground">{t('title')}</h2>
+        <h2 className="text-lg font-semibold text-foreground">{t('title')}</h2>
         <Link
           href="/conversas"
           className="text-xs font-medium text-primary hover:text-primary/80"
@@ -84,6 +90,30 @@ export function ActivityFeed({ items, loading }: ActivityFeedProps) {
         </div>
       ) : (
         <>
+          {kinds.length > 1 && (
+            <div
+              role="group"
+              aria-label={t('filter')}
+              className="no-scrollbar flex gap-2 overflow-x-auto px-5 py-3"
+            >
+              {[null, ...kinds].map((k) => (
+                <button
+                  key={k ?? 'all'}
+                  type="button"
+                  aria-pressed={kind === k}
+                  onClick={() => setKind(k)}
+                  className={cn(
+                    'min-h-9 shrink-0 rounded-full px-3.5 text-sm font-medium transition-colors',
+                    kind === k
+                      ? 'bg-primary text-primary-foreground'
+                      : 'bg-muted text-foreground hover:bg-accent',
+                  )}
+                >
+                  {t(`kind.${k ?? 'all'}`)}
+                </button>
+              ))}
+            </div>
+          )}
           <ul className="divide-y divide-border">
             {visible.map((it, i) => {
               const theme = KIND_THEME[it.kind]
@@ -125,7 +155,7 @@ export function ActivityFeed({ items, loading }: ActivityFeedProps) {
           </ul>
           <footer className="flex items-center justify-between border-t border-border px-5 py-3 text-xs">
             <span className="text-muted-foreground">
-              {t('showingOf', { visible: visible.length, totalLoaded, plus: totalLoaded === 50 ? '+' : '' })}
+              {t('showingOf', { visible: visible.length, totalLoaded, plus: !kind && totalLoaded === 50 ? '+' : '' })}
             </span>
             <div className="flex items-center gap-1">
               <span className="mr-1 text-muted-foreground">{t('show')}</span>

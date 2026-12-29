@@ -18,8 +18,8 @@ interface Action {
 }
 
 const ACTIONS: Action[] = [
-  { labelKey: 'newContact', href: '/contatos', icon: UserPlus, tint: 'text-primary' },
-  { labelKey: 'newDeal', href: '/funis', icon: Briefcase, tint: 'text-info-ink' },
+  { labelKey: 'newContact', href: '/contatos', icon: UserPlus, tint: 'text-info-ink' },
+  { labelKey: 'newDeal', href: '/funis', icon: Briefcase, tint: 'text-success-ink' },
   { labelKey: 'newBroadcast', href: '/transmissoes/nova', icon: Radio, tint: 'text-warning-ink' },
   { labelKey: 'newAutomation', href: '/automacoes/nova', icon: Zap, tint: 'text-primary' },
 ]
@@ -28,7 +28,7 @@ export function QuickActions() {
   const t = useTranslations('Dashboard.quickActions')
   
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
       {ACTIONS.map((a) => {
         const Icon = a.icon
         return (
