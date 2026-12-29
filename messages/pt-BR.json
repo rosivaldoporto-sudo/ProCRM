@@ -258,9 +258,10 @@
   },
   "Inbox": {
     "page": {
-      "whatsappNotConnected": "O WhatsApp® não está conectado. Vá para Configurações para conectar sua conta.",
-      "uazapiNotConnected": "O Uazapi não está conectado. Vá para Configurações para conectar sua conta.",
-      "noChannelConnected": "Nenhum canal de mensagens está conectado. Vá para Configurações para conectar."
+      "noChannelConnected": "Nenhum número de WhatsApp® está conectado. Vá para Configurações para conectar.",
+      "resizeList": "Largura da lista de conversas",
+      "resizeContact": "Largura dos dados do contato",
+      "resizeHint": "Arraste para ajustar. Dois cliques voltam ao tamanho padrão."
     },
     "pushBanner": {
       "title": "Receba alertas de novas mensagens",

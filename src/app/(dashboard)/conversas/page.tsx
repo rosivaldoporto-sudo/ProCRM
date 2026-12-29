@@ -18,6 +18,9 @@ import { applyRealtimeInsert } from "@/lib/inbox/thread-messages";
 import { WifiOff } from "lucide-react";
 import { UazapiSyncBar } from "@/components/inbox/uazapi-sync-bar";
 import { PushEnableBanner } from "@/components/push/push-enable-banner";
+import { ColumnResizer } from "@/components/inbox/column-resizer";
+import { useInboxColumns } from "@/hooks/use-inbox-columns";
+import { noNumberConnected, readChannelState } from "@/lib/inbox/connection";
 import { cn } from "@/lib/utils";
 
 // Remembers the agent's show/hide choice for the desktop contact panel
@@ -202,53 +205,22 @@ function InboxPageInner() {
     }
   }, []);
 
-  // Check connection status for both WhatsApp and Uazapi on mount
+  // Situação dos dois canais ao abrir. As duas leituras passam pelo
+  // servidor: atendentes não leem as tabelas de credenciais, e a rota da
+  // Uazapi confere ao vivo em vez de confiar no cache do banco.
   useEffect(() => {
-    const checkConnections = async () => {
-      const supabase = createClient();
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-      const user = session?.user;
-
-      if (!user) return;
-
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("account_id")
-        .eq("user_id", user.id)
-        .maybeSingle();
-      const accountId = profile?.account_id as string | undefined;
-      if (!accountId) {
-        setWhatsappConnected(false);
-        setUazapiConnected(false);
-        return;
-      }
-
-      const [{ data: waConfig }, uazapiResp] = await Promise.all([
-        supabase
-          .from("whatsapp_config")
-          .select("status")
-          .eq("account_id", accountId)
-          .maybeSingle(),
-        // Live-check for Uazapi: /api/uazapi/instance/status asks the
-        // instance server itself and repairs the state cache (the DB row
-        // is only a cache and can be stale — e.g. it predates the QR
-        // connect fix, which is why the banner kept showing even after a
-        // successful scan).
-        fetch("/api/uazapi/instance/status", {
-          headers: { Accept: "application/json" },
-          cache: "no-store",
-        })
-          .then((res) => res.json().catch(() => null))
-          .catch(() => null),
-      ]);
-
-      setWhatsappConnected(waConfig?.status === "connected");
-      setUazapiConnected(uazapiResp?.connected === true);
+    let cancelled = false;
+    void Promise.all([
+      readChannelState("/api/whatsapp/status"),
+      readChannelState("/api/uazapi/instance/status"),
+    ]).then(([api, qr]) => {
+      if (cancelled) return;
+      setWhatsappConnected(api);
+      setUazapiConnected(qr);
+    });
+    return () => {
+      cancelled = true;
     };
-
-    checkConnections();
   }, []);
 
   // Handle realtime message events
@@ -678,12 +650,13 @@ function InboxPageInner() {
   // it back to the list. On lg+ both panes render side-by-side as
   // before, unchanged.
   const hasActiveConv = !!activeConversation;
+  const columns = useInboxColumns(contactPanelOpen);
 
   return (
     <div className="-mx-4 -mt-2 -mb-6 flex h-[calc(100vh-4rem)] flex-col overflow-hidden supports-[height:100dvh]:h-[calc(100dvh-4rem)] sm:-mx-6 lg:-mx-8">
       {/* Connection status banner — in the flex column, not absolute,
           so it pushes the panels down instead of overlapping them. */}
-      {whatsappConnected === false && uazapiConnected === false && (
+      {noNumberConnected(whatsappConnected, uazapiConnected) && (
         <div className="flex shrink-0 items-center justify-center gap-2 border-b border-warning/20 bg-warning/10 px-4 py-2">
           <WifiOff className="h-4 w-4 text-warning-ink" />
           <p className="text-xs text-warning-ink">
@@ -691,23 +664,6 @@ function InboxPageInner() {
           </p>
         </div>
       )}
-      {whatsappConnected === false && uazapiConnected === true && (
-        <div className="flex shrink-0 items-center justify-center gap-2 border-b border-warning/20 bg-warning/10 px-4 py-2">
-          <WifiOff className="h-4 w-4 text-warning-ink" />
-          <p className="text-xs text-warning-ink">
-            {t("whatsappNotConnected")}
-          </p>
-        </div>
-      )}
-      {whatsappConnected === true && uazapiConnected === false && (
-        <div className="flex shrink-0 items-center justify-center gap-2 border-b border-warning/20 bg-warning/10 px-4 py-2">
-          <WifiOff className="h-4 w-4 text-warning-ink" />
-          <p className="text-xs text-warning-ink">
-            {t("uazapiNotConnected")}
-          </p>
-        </div>
-      )}
-
       {/* Push opt-in nudge — only renders while the browser permission
           is still "default" and the user hasn't snoozed it. */}
       <PushEnableBanner />
@@ -715,13 +671,17 @@ function InboxPageInner() {
       {/* Sync Uazapi conversations button */}
       {uazapiConnected === true && <UazapiSyncBar />}
 
-      <div className="flex flex-1 overflow-hidden">
+      <div
+        ref={columns.containerRef}
+        style={columns.style}
+        className="flex flex-1 overflow-hidden"
+      >
         {/* Left panel: Conversation list.
             Hidden on mobile when a conversation is selected so the
             thread can occupy the full width. Always visible on lg+. */}
         <div
           className={cn(
-            "flex h-full min-w-0 flex-1 lg:flex-none",
+            "flex h-full min-w-0 flex-1 lg:w-(--inbox-list) lg:flex-none",
             hasActiveConv ? "hidden lg:flex" : "flex",
           )}
         >
@@ -736,6 +696,13 @@ function InboxPageInner() {
             onRefresh={handleManualRefresh}
           />
         </div>
+
+        <ColumnResizer
+          side="left"
+          label={t("resizeList")}
+          hint={t("resizeHint")}
+          {...columns.resizer("list")}
+        />
 
         {/* Center panel: Message thread.
             Hidden on mobile when no conversation is selected so the
@@ -775,9 +742,17 @@ function InboxPageInner() {
             On mobile it's always hidden (the `lg:block` below), so the
             toggle — which is itself desktop-only — never affects it. */}
         {contactPanelOpen && (
-          <div className="hidden lg:block">
-            <ContactSidebar contact={activeContact} />
-          </div>
+          <>
+            <ColumnResizer
+              side="right"
+              label={t("resizeContact")}
+              hint={t("resizeHint")}
+              {...columns.resizer("contact")}
+            />
+            <div className="hidden w-(--inbox-contact) shrink-0 lg:block">
+              <ContactSidebar contact={activeContact} className="w-full" />
+            </div>
+          </>
         )}
       </div>
     </div>
