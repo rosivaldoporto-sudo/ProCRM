@@ -56,8 +56,8 @@ export function AdReferralCard({ referral }: { referral: MessageReferral }) {
   return (
     <div className="flex w-full justify-start">
       <div className="min-w-0 max-w-[86%] sm:max-w-[75%]">
-        <div className="w-72 max-w-full rounded-xl border border-border bg-card p-2.5 text-card-foreground shadow-sm">
-          <div className="mb-2 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+        <div className="w-72 max-w-full rounded-xl border border-transparent bg-card p-2.5 text-card-foreground">
+          <div className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
             <Megaphone className="h-3 w-3 shrink-0" />
             <span>{isPost ? t("fromPost") : t("fromAd")}</span>
             <span className="ml-auto rounded-full bg-muted px-1.5 py-px normal-case tracking-normal">
@@ -99,7 +99,7 @@ export function AdReferralCard({ referral }: { referral: MessageReferral }) {
           {(referral.campaign_name ||
             referral.adset_name ||
             referral.ad_name) && (
-            <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-0.5 rounded-lg bg-muted/60 px-2.5 py-1.5 text-[11px] leading-snug">
+            <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-0.5 rounded-lg bg-muted px-2.5 py-1.5 text-xs leading-snug">
               {referral.campaign_name && (
                 <>
                   <dt className="text-muted-foreground">{t("campaign")}</dt>
@@ -138,7 +138,7 @@ export function AdReferralCard({ referral }: { referral: MessageReferral }) {
               <ExternalLink className="h-3.5 w-3.5 shrink-0" />
               <span>{isPost ? t("openPost") : t("openAd")}</span>
               {host && (
-                <span className="ml-auto truncate text-[10px] font-normal text-muted-foreground">
+                <span className="ml-auto truncate text-[11px] font-normal text-muted-foreground">
                   {host}
                 </span>
               )}

@@ -70,35 +70,35 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
         className="flex h-dvh overflow-hidden bg-background"
       >
         <div
-          className={`hidden shrink-0 flex-col gap-2 border-r border-border bg-card p-3 lg:flex ${
-            sidebarCollapsed ? "w-16" : "w-60"
+          className={`hidden shrink-0 flex-col gap-2 border-r border-border bg-background p-3 lg:flex ${
+            sidebarCollapsed ? "w-[76px]" : "w-[244px]"
           }`}
         >
           <div className="mb-4 h-8 animate-pulse rounded-md bg-muted" />
           {Array.from({ length: 8 }, (_, index) => (
             <div
               key={index}
-              className="h-9 animate-pulse rounded-md bg-muted/70"
+              className="h-9 animate-pulse rounded-md bg-muted"
             />
           ))}
         </div>
         <div className="flex min-w-0 flex-1 flex-col">
-          <div className="flex h-14 shrink-0 items-center gap-3 border-b border-border px-4 lg:px-6">
+          <div className="flex h-16 shrink-0 items-center gap-3 px-4 sm:px-6 lg:px-8">
             <div className="h-8 w-8 animate-pulse rounded-md bg-muted lg:hidden" />
-            <div className="h-5 w-40 animate-pulse rounded bg-muted" />
+            <div className="h-5 w-40 animate-pulse rounded-sm bg-muted" />
             <div className="ml-auto h-8 w-8 animate-pulse rounded-full bg-muted" />
           </div>
           <div className="flex-1 space-y-4 overflow-hidden p-4 sm:p-6">
-            <div className="h-7 w-56 max-w-full animate-pulse rounded bg-muted" />
+            <div className="h-7 w-56 max-w-full animate-pulse rounded-sm bg-muted" />
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {Array.from({ length: 4 }, (_, index) => (
                 <div
                   key={index}
-                  className="h-24 animate-pulse rounded-xl bg-muted/70"
+                  className="h-24 animate-pulse rounded-xl bg-muted"
                 />
               ))}
             </div>
-            <div className="h-64 animate-pulse rounded-xl bg-muted/50" />
+            <div className="h-64 animate-pulse rounded-xl bg-muted" />
           </div>
         </div>
       </div>
@@ -124,7 +124,7 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
       <div className="flex flex-1 flex-col overflow-hidden">
         <Header onOpenSidebar={() => setSidebarOpen(true)} />
         {/* Thinner horizontal padding on mobile so cards have room to breathe. */}
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6">{children}</main>
+        <main className="flex-1 overflow-y-auto px-4 pt-2 pb-6 sm:px-6 lg:px-8 [&>*]:animate-sobe">{children}</main>
       </div>
     </div>
   );

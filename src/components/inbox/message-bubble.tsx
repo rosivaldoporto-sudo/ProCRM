@@ -42,9 +42,9 @@ function StatusIcon({ status }: { status: Message["status"] }) {
     case "delivered":
       return <CheckCheck className="h-3 w-3 text-muted-foreground" />;
     case "read":
-      return <CheckCheck className="h-3 w-3 text-blue-400" />;
+      return <CheckCheck className="h-3 w-3 text-info-ink" />;
     case "failed":
-      return <XCircle className="h-3 w-3 text-red-400" />;
+      return <XCircle className="h-3 w-3 text-destructive" />;
     default:
       return null;
   }
@@ -52,7 +52,7 @@ function StatusIcon({ status }: { status: Message["status"] }) {
 
 function MediaUnavailable({ label, t }: { label: string, t: ReturnType<typeof useTranslations> }) {
   return (
-    <div className="flex items-center gap-2 rounded-lg bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+    <div className="flex items-center gap-2 rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground">
       <ImageOff className="h-4 w-4 shrink-0 text-muted-foreground" />
       <span>{t("unavailable", { label })}</span>
     </div>
@@ -146,7 +146,7 @@ function AudioPlayer({ src }: { src: string }) {
         type="button"
         onClick={cycleSpeed}
         title="Velocidade de reprodução"
-        className="inline-flex shrink-0 items-center gap-1 rounded-md border border-border bg-background px-1.5 py-1 text-[10px] font-semibold text-muted-foreground hover:bg-muted"
+        className="inline-flex shrink-0 items-center gap-1 rounded-md border border-border bg-background px-1.5 py-1 text-[11px] font-semibold text-muted-foreground hover:bg-muted"
       >
         <Gauge className="h-3 w-3" />
         {PLAYBACK_SPEEDS[speedIndex]}x
@@ -189,7 +189,7 @@ function MediaDownloadButton({ url, filename }: { url: string; filename?: string
       onClick={handleDownload}
       disabled={downloading}
       title="Baixar mídia"
-      className="inline-flex shrink-0 items-center gap-1 rounded-md border border-border bg-background px-1.5 py-1 text-[10px] font-semibold text-muted-foreground hover:bg-muted disabled:opacity-60"
+      className="inline-flex shrink-0 items-center gap-1 rounded-md border border-border bg-background px-1.5 py-1 text-[11px] font-semibold text-muted-foreground hover:bg-muted disabled:opacity-60"
     >
       <Download className="h-3 w-3" />
       {downloading ? "..." : "Baixar"}
@@ -362,7 +362,7 @@ function MessageContent({ message, t }: { message: Message, t: ReturnType<typeof
       // media_url é dado externo persistido: esquema inseguro vira texto.
       if (!isSafeLinkUrl(mediaUrl)) {
         return (
-          <span className="flex items-center gap-2 rounded-lg bg-muted/50 px-3 py-2 text-sm">
+          <span className="flex items-center gap-2 rounded-lg bg-muted px-3 py-2 text-sm">
             <FileText className="h-5 w-5 shrink-0 text-muted-foreground" />
             <span className="truncate">
               {message.content_text || t("document")}
@@ -383,7 +383,7 @@ function MessageContent({ message, t }: { message: Message, t: ReturnType<typeof
           target={mediaUrl?.startsWith("blob:") ? undefined : "_blank"}
           download={mediaUrl?.startsWith("blob:") ? message.content_text || undefined : undefined}
           rel="noopener noreferrer"
-          className="flex items-center gap-2 rounded-lg bg-muted/50 px-3 py-2 text-sm hover:bg-muted"
+          className="flex items-center gap-2 rounded-lg bg-muted px-3 py-2 text-sm hover:bg-muted"
         >
           <FileText className="h-5 w-5 shrink-0 text-muted-foreground" />
           <span className="truncate">
@@ -395,7 +395,7 @@ function MessageContent({ message, t }: { message: Message, t: ReturnType<typeof
     case "template":
       return (
         <div>
-          <span className="mb-1 inline-flex items-center gap-1 rounded bg-primary/20 px-1.5 py-0.5 text-[10px] font-medium text-primary">
+          <span className="mb-1 inline-flex items-center gap-1 rounded-sm bg-primary/20 px-1.5 py-0.5 text-[11px] font-medium text-primary">
             <LayoutTemplate className="h-3 w-3" />
             {message.template_name || t("template")}
           </span>
@@ -429,7 +429,7 @@ function MessageContent({ message, t }: { message: Message, t: ReturnType<typeof
       if (message.sender_type === "customer") {
         return (
           <div className="flex flex-col gap-0.5">
-            <span className="inline-flex items-center gap-1 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+            <span className="inline-flex items-center gap-1 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
               <CornerDownLeft className="h-3 w-3" />
               {t("buttonReply")}
             </span>
@@ -480,7 +480,7 @@ export function MessageBubble({
         className={cn(
           "relative rounded-2xl px-3 py-2",
           isAgent
-            ? "rounded-br-md bg-primary text-primary-foreground"
+            ? "rounded-br-md bg-bubble text-bubble-foreground"
             : "rounded-bl-md bg-muted text-foreground",
         )}
       >
@@ -504,7 +504,7 @@ export function MessageBubble({
               glance. */}
           {message.ai_generated && (
             <span
-              className="inline-flex items-center gap-0.5 rounded-full bg-primary-foreground/20 px-1.5 py-px text-[9px] font-semibold uppercase leading-none tracking-wide text-primary-foreground"
+              className="inline-flex items-center gap-0.5 rounded-full bg-foreground/10 px-1.5 py-px text-[11px] font-semibold uppercase leading-none tracking-wide text-bubble-foreground"
               title={t("aiBadgeTitle")}
             >
               <Sparkles className="h-2.5 w-2.5" />
@@ -513,12 +513,12 @@ export function MessageBubble({
           )}
           <span
             className={cn(
-              "text-[10px]",
+              "text-[11px]",
               // Outbound bubbles sit on the primary fill, so the
               // timestamp must read against that (not the neutral
               // foreground) — otherwise it goes low-contrast in light
               // mode. Inbound bubbles use the muted surface.
-              isAgent ? "text-primary-foreground/70" : "text-muted-foreground",
+              isAgent ? "text-bubble-foreground/70" : "text-muted-foreground",
             )}
           >
             {time}

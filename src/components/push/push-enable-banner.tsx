@@ -71,7 +71,7 @@ export function PushEnableBanner() {
         <p className="truncate text-xs font-medium text-foreground">
           {t("title")}
         </p>
-        <p className="truncate text-[11px] text-muted-foreground">
+        <p className="truncate text-xs text-muted-foreground">
           {t("description")}
         </p>
       </div>

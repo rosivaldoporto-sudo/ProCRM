@@ -10,15 +10,15 @@ export interface TriggerMeta {
 export const TRIGGER_META: Record<AutomationTriggerType, TriggerMeta> = {
   new_message_received: {
     i18nKey: 'new_message_received',
-    pillClass: 'border-blue-500/30 bg-blue-500/10 text-blue-300',
+    pillClass: 'border-info/30 bg-info/10 text-info-ink',
   },
   first_inbound_message: {
     i18nKey: 'first_inbound_message',
-    pillClass: 'border-teal-500/30 bg-teal-500/10 text-teal-300',
+    pillClass: 'border-success/30 bg-success/10 text-success-ink',
   },
   keyword_match: {
     i18nKey: 'keyword_match',
-    pillClass: 'border-purple-500/30 bg-purple-500/10 text-purple-300',
+    pillClass: 'border-info/30 bg-info/10 text-info-ink',
   },
   new_contact_created: {
     i18nKey: 'new_contact_created',
@@ -26,19 +26,19 @@ export const TRIGGER_META: Record<AutomationTriggerType, TriggerMeta> = {
   },
   conversation_assigned: {
     i18nKey: 'conversation_assigned',
-    pillClass: 'border-cyan-500/30 bg-cyan-500/10 text-cyan-300',
+    pillClass: 'border-info/30 bg-info/10 text-info-ink',
   },
   tag_added: {
     i18nKey: 'tag_added',
-    pillClass: 'border-amber-500/30 bg-amber-500/10 text-amber-300',
+    pillClass: 'border-warning/30 bg-warning/10 text-warning-ink',
   },
   time_based: {
     i18nKey: 'time_based',
-    pillClass: 'border-slate-500/30 bg-slate-500/10 text-muted-foreground',
+    pillClass: 'border-border bg-muted text-muted-foreground',
   },
   interactive_reply: {
     i18nKey: 'interactive_reply',
-    pillClass: 'border-pink-500/30 bg-pink-500/10 text-pink-300',
+    pillClass: 'border-warning/30 bg-warning/10 text-warning-ink',
   },
 }
 
@@ -46,7 +46,7 @@ export function triggerMeta(t: AutomationTriggerType | string): TriggerMeta {
   return (
     TRIGGER_META[t as AutomationTriggerType] ?? {
       i18nKey: t,
-      pillClass: 'border-slate-500/30 bg-slate-500/10 text-muted-foreground',
+      pillClass: 'border-border bg-muted text-muted-foreground',
     }
   )
 }

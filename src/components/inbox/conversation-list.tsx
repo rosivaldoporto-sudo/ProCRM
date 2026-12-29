@@ -73,7 +73,7 @@ interface ConversationListProps {
 
 const STATUS_COLORS: Record<ConversationStatus, string> = {
   open: 'bg-primary',
-  pending: 'bg-amber-500',
+  pending: 'bg-warning',
   closed: 'bg-muted-foreground',
 };
 
@@ -475,7 +475,7 @@ export function ConversationList({
     // w-full on mobile so the list occupies the whole viewport when it's
     // the single pane showing; fixed 320px on desktop where it shares the
     // row with the thread + contact sidebar.
-    <div className="border-border bg-card flex h-full w-full flex-col border-r lg:w-80">
+    <div className="border-border bg-background flex h-full w-full flex-col border-r lg:w-80">
       {/* New Conversation Dialog */}
       <NewConversationDialog
         open={newConvOpen}
@@ -484,7 +484,7 @@ export function ConversationList({
       />
 
       {/* Search + Filter — sticky so it stays reachable on long lists. */}
-      <div className="border-border space-y-2 border-b bg-card p-3">
+      <div className="border-border space-y-2 border-b bg-background p-3">
         <div className="flex items-center gap-2">
           <div className="relative flex-1">
             <Search className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
@@ -494,7 +494,7 @@ export function ConversationList({
               placeholder={t('searchPlaceholder')}
               enterKeyHint="search"
               autoComplete="off"
-              className="border-border bg-muted text-foreground placeholder-muted-foreground focus:border-primary/50 h-11 pl-9 text-base sm:h-9 sm:text-sm"
+              className="text-foreground placeholder-muted-foreground h-11 pl-9 text-base sm:h-9 sm:text-sm"
             />
           </div>
           <Button
@@ -653,7 +653,7 @@ export function ConversationList({
               >
                 {t('tags')}
                 {selectedTagIds.length > 0 && (
-                  <span className="bg-primary text-primary-foreground flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold">
+                  <span className="bg-primary text-primary-foreground flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[11px] font-semibold">
                     {selectedTagIds.length}
                   </span>
                 )}
@@ -745,7 +745,7 @@ export function ConversationList({
                 <button
                   key={id}
                   onClick={() => toggleTag(id)}
-                  className="bg-muted text-foreground hover:bg-muted/70 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px]"
+                  className="bg-muted text-foreground hover:bg-muted/70 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs"
                 >
                   <span
                     className="h-1.5 w-1.5 shrink-0 rounded-full"
@@ -763,7 +763,7 @@ export function ConversationList({
             {selectedCompany && (
               <button
                 onClick={() => setSelectedCompany(null)}
-                className="bg-muted text-foreground hover:bg-muted/70 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px]"
+                className="bg-muted text-foreground hover:bg-muted/70 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs"
               >
                 <span className="max-w-24 truncate">{selectedCompany}</span>
                 <X className="h-3 w-3" />
@@ -771,7 +771,7 @@ export function ConversationList({
             )}
             <button
               onClick={clearContactFilters}
-              className="text-muted-foreground hover:text-foreground px-1 text-[11px]"
+              className="text-muted-foreground hover:text-foreground px-1 text-xs"
             >
               {t('clearAll')}
             </button>
@@ -915,7 +915,7 @@ function ConversationItem({
       onClick={handleClick}
       className={cn(
         'hover:bg-muted/50 flex min-h-[68px] w-full items-start gap-3 px-4 py-3.5 text-left transition-colors active:bg-muted sm:px-3 sm:py-3',
-        isActive && 'border-primary bg-muted/70 border-l-2'
+        isActive && 'bg-muted'
       )}
     >
       {/* Avatar */}
@@ -938,7 +938,7 @@ function ConversationItem({
           <span className="text-foreground truncate text-sm font-medium">
             {displayName}
           </span>
-          <span className="text-muted-foreground shrink-0 text-[10px]">
+          <span className="text-muted-foreground shrink-0 text-[11px]">
             {timeAgo}
           </span>
         </div>
@@ -948,7 +948,7 @@ function ConversationItem({
           </p>
           <div className="flex shrink-0 items-center gap-1.5">
             {conversation.unread_count > 0 && (
-              <span className="bg-primary text-primary-foreground flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold">
+              <span className="bg-primary text-primary-foreground flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[11px] font-semibold">
                 {conversation.unread_count}
               </span>
             )}

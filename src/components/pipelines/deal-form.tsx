@@ -282,7 +282,7 @@ export function DealForm({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder={t('titlePlaceholder')}
-                className="border-border bg-muted text-foreground"
+                className="text-foreground"
               />
             </div>
 
@@ -291,7 +291,7 @@ export function DealForm({
               <select
                 value={contactId}
                 onChange={(e) => setContactId(e.target.value)}
-                className="border-border bg-muted text-foreground focus:border-primary focus:ring-primary h-9 w-full rounded-lg border px-2.5 text-sm outline-none focus:ring-1"
+                className="text-foreground h-9 w-full rounded-lg border px-2.5 text-sm outline-none border-transparent bg-field focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <option value="">{t('selectContact')}</option>
                 {contacts.map((c) => (
@@ -322,7 +322,7 @@ export function DealForm({
                     value={value}
                     onChange={(e) => setValue(e.target.value)}
                     placeholder="0"
-                    className="border-border bg-muted text-foreground pl-7"
+                    className="text-foreground pl-7"
                   />
                 </div>
               </div>
@@ -331,7 +331,7 @@ export function DealForm({
                 <select
                   value={currency}
                   onChange={(e) => setCurrency(e.target.value)}
-                  className="border-border bg-muted text-foreground focus:border-primary h-9 w-full rounded-lg border px-2.5 text-sm outline-none"
+                  className="text-foreground h-9 w-full rounded-lg border px-2.5 text-sm outline-none border-transparent bg-field focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {CURRENCIES.map((c) => (
                     <option key={c.code} value={c.code}>
@@ -350,7 +350,7 @@ export function DealForm({
                 type="date"
                 value={expectedCloseDate}
                 onChange={(e) => setExpectedCloseDate(e.target.value)}
-                className="border-border bg-muted text-foreground"
+                className="text-foreground"
               />
             </div>
 
@@ -359,7 +359,7 @@ export function DealForm({
               <select
                 value={stageId}
                 onChange={(e) => setStageId(e.target.value)}
-                className="border-border bg-muted text-foreground focus:border-primary h-9 w-full rounded-lg border px-2.5 text-sm outline-none"
+                className="text-foreground h-9 w-full rounded-lg border px-2.5 text-sm outline-none border-transparent bg-field focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {stages.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -374,7 +374,7 @@ export function DealForm({
               <select
                 value={assignedTo}
                 onChange={(e) => setAssignedTo(e.target.value)}
-                className="border-border bg-muted text-foreground focus:border-primary h-9 w-full rounded-lg border px-2.5 text-sm outline-none"
+                className="text-foreground h-9 w-full rounded-lg border px-2.5 text-sm outline-none border-transparent bg-field focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <option value="">{t('unassigned')}</option>
                 {profiles.map((p) => (
@@ -391,12 +391,12 @@ export function DealForm({
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder={t('notesPlaceholder')}
-                className="border-border bg-muted text-foreground min-h-[100px]"
+                className="text-foreground min-h-[100px]"
               />
             </div>
 
             {deal && (
-              <div className="border-border bg-muted/50 space-y-2 rounded-lg border p-3">
+              <div className="border-border bg-muted space-y-2 rounded-lg border p-3">
                 <p className="text-muted-foreground text-xs font-medium tracking-wider uppercase">
                   {t('status')}
                 </p>
@@ -420,7 +420,7 @@ export function DealForm({
                     type="button"
                     onClick={() => handleStatusChange('lost')}
                     disabled={!!statusAction || deal.status === 'lost'}
-                    className="flex-1 bg-red-600 text-white hover:bg-red-700 disabled:opacity-50"
+                    className="flex-1 bg-destructive text-destructive-foreground hover:bg-destructive/90 disabled:opacity-50"
                   >
                     {statusAction === 'lost' ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
@@ -471,14 +471,14 @@ export function DealForm({
 
             {deal &&
               (confirmDelete ? (
-                <div className="mt-3 flex items-center justify-between gap-2 rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs">
-                  <span className="text-red-300">{t('deletePrompt')}</span>
+                <div className="mt-3 flex items-center justify-between gap-2 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs">
+                  <span className="text-destructive">{t('deletePrompt')}</span>
                   <div className="flex gap-1">
                     <button
                       type="button"
                       onClick={() => setConfirmDelete(false)}
                       disabled={deleting}
-                      className="text-muted-foreground hover:bg-muted rounded px-2 py-1"
+                      className="text-muted-foreground hover:bg-muted rounded-sm px-2 py-1"
                     >
                       {t('cancel')}
                     </button>
@@ -486,7 +486,7 @@ export function DealForm({
                       type="button"
                       onClick={handleDelete}
                       disabled={deleting}
-                      className="rounded bg-red-600 px-2 py-1 font-medium text-white hover:bg-red-700 disabled:opacity-50"
+                      className="rounded-sm bg-destructive px-2 py-1 font-medium text-destructive-foreground hover:bg-destructive/90 disabled:opacity-50"
                     >
                       {deleting ? t('deleting') : t('confirm')}
                     </button>
@@ -496,7 +496,7 @@ export function DealForm({
                 <button
                   type="button"
                   onClick={() => setConfirmDelete(true)}
-                  className="mt-3 flex w-full items-center justify-center gap-1 text-xs text-red-400 hover:text-red-300"
+                  className="mt-3 flex w-full items-center justify-center gap-1 text-xs text-destructive hover:text-destructive"
                 >
                   <Trash2 className="h-3 w-3" />
                   {t('deleteDeal')}

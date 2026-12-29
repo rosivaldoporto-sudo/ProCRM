@@ -171,7 +171,7 @@ const STATUS_OPTIONS: {
   color: string;
 }[] = [
   { labelKey: 'statusOpen', value: 'open', color: 'text-primary' },
-  { labelKey: 'statusPending', value: 'pending', color: 'text-amber-400' },
+  { labelKey: 'statusPending', value: 'pending', color: 'text-warning-ink' },
   { labelKey: 'statusClosed', value: 'closed', color: 'text-muted-foreground' },
 ];
 
@@ -1359,7 +1359,7 @@ export function MessageThread({
     <div className={cn('flex min-w-0 flex-1 flex-col', DOODLE_BG_CLASSES)}>
       {/* Header — solid card surface sits on top of the doodle so the
           name/avatar/dropdowns stay legible. */}
-      <div className="flex min-h-[60px] items-center justify-between gap-1 border-b border-border bg-card px-2 py-2 sm:gap-2 sm:px-4 sm:py-3">
+      <div className="flex min-h-[60px] items-center justify-between gap-1 border-b border-border bg-background px-2 py-2 sm:gap-2 sm:px-4 sm:py-3">
         <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-3">
           {/* Back-to-list button — mobile only. Hidden on lg+ where the
               conversation list is always visible next to the thread.
@@ -1381,7 +1381,7 @@ export function MessageThread({
             type="button"
             onClick={openContactSheet}
             aria-label={t('viewContact')}
-            className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-1 py-1 text-left active:bg-muted sm:gap-3 lg:cursor-default lg:active:bg-transparent"
+            className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-1 py-1 text-left sm:min-w-44 active:bg-muted sm:gap-3 lg:cursor-default lg:active:bg-transparent"
           >
             <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-muted text-sm font-medium text-foreground">
               {displayName.charAt(0).toUpperCase()}
@@ -1411,10 +1411,10 @@ export function MessageThread({
                   }}
                   title={`Enviando por ${effectiveChannel === 'uazapi' ? 'Uazapi' : 'WhatsApp'}: clique para trocar`}
                   className={cn(
-                    'inline-flex shrink-0 items-center gap-0.5 rounded px-1 py-0.5 text-[10px] font-medium transition-colors',
+                    'inline-flex shrink-0 items-center gap-0.5 rounded-sm px-1 py-0.5 text-[11px] font-medium transition-colors',
                     effectiveChannel === 'uazapi'
-                      ? 'bg-violet-500/10 text-violet-400 hover:bg-violet-500/20'
-                      : 'bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20'
+                      ? 'bg-info/10 text-info-ink hover:bg-info/20'
+                      : 'bg-success/10 text-success-ink hover:bg-success/20'
                   )}
                 >
                   {effectiveChannel === 'uazapi' ? 'UZ' : 'WA'}
@@ -1426,19 +1426,26 @@ export function MessageThread({
               the name + back arrow keep their room. */}
           <Badge
             variant="outline"
-            className={cn(
-              'border-border ml-1 hidden gap-1 text-[10px] sm:ml-2 sm:inline-flex',
+            title={
               effectiveChannel === 'uazapi'
-                ? 'text-violet-400'
+                ? tTimer('uazapiUnlimited')
+                : sessionInfo.remaining
+            }
+            className={cn(
+              'border-border ml-1 hidden min-w-0 shrink gap-1 text-[11px] sm:ml-2 sm:inline-flex',
+              effectiveChannel === 'uazapi'
+                ? 'text-info-ink'
                 : sessionInfo.expired
-                  ? 'text-red-400'
+                  ? 'text-destructive'
                   : 'text-primary'
             )}
           >
             <Clock className="h-3 w-3" />
-            {effectiveChannel === 'uazapi'
-              ? tTimer('uazapiUnlimited')
-              : sessionInfo.remaining}
+            <span className="min-w-0 truncate">
+              {effectiveChannel === 'uazapi'
+                ? tTimer('uazapiUnlimited')
+                : sessionInfo.remaining}
+            </span>
           </Badge>
         </div>
 
@@ -1619,7 +1626,7 @@ export function MessageThread({
                   type="button"
                   onClick={() => void loadOlder()}
                   disabled={loadingOlder}
-                  className="bg-card text-muted-foreground hover:text-foreground border-border inline-flex h-8 items-center gap-2 rounded-full border px-3 text-xs font-medium shadow-sm transition-colors disabled:opacity-70"
+                  className="bg-card text-muted-foreground hover:text-foreground border-transparent inline-flex h-8 items-center gap-2 rounded-full border px-3 text-xs font-medium transition-colors disabled:opacity-70"
                 >
                   {loadingOlder && (
                     <span
@@ -1631,7 +1638,7 @@ export function MessageThread({
                 </button>
               </div>
             ) : (
-              <p className="text-muted-foreground text-center text-[11px]">
+              <p className="text-muted-foreground text-center text-xs">
                 {t('conversationStart')}
               </p>
             )}
@@ -1640,7 +1647,7 @@ export function MessageThread({
                 {/* Date separator — fica preso no topo enquanto o dia
                     está na tela, como nos apps de mensagem. */}
                 <div className="pointer-events-none sticky top-0 z-10 mb-4 flex items-center justify-center">
-                  <span className="bg-card/90 text-muted-foreground border-border rounded-full border px-3 py-1 text-[10px] font-medium shadow-sm backdrop-blur">
+                  <span className="bg-card text-muted-foreground border-transparent rounded-full border px-3 py-1 text-[11px] font-medium backdrop-blur">
                     {formatDateSeparator(group.date, t)}
                   </span>
                 </div>
@@ -1683,11 +1690,11 @@ export function MessageThread({
                 ? t('newMessagesBelow', { count: unseenCount })
                 : t('scrollToBottom')
             }
-            className="border-border bg-card text-foreground active:bg-muted absolute right-4 bottom-4 flex h-11 w-11 items-center justify-center rounded-full border shadow-lg transition-transform hover:scale-105"
+            className="border-transparent bg-card text-foreground active:bg-muted absolute right-4 bottom-4 flex h-11 w-11 items-center justify-center rounded-full border shadow-lg transition-transform hover:scale-105"
           >
             <ArrowDown className="h-5 w-5" />
             {unseenCount > 0 && (
-              <span className="bg-primary text-primary-foreground absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[10px] font-semibold">
+              <span className="bg-primary text-primary-foreground absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[11px] font-semibold">
                 {unseenCount > 99 ? '99+' : unseenCount}
               </span>
             )}

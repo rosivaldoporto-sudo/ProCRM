@@ -152,11 +152,11 @@ export function NodeConfigForm({
                 })
               }
               placeholder={t("varKeyPlaceholder")}
-              className="bg-muted font-mono text-xs"
+              className="font-mono text-xs"
             />
-            <p className="mt-1 text-[10px] text-muted-foreground">
+            <p className="mt-1 text-[11px] text-muted-foreground">
               {t("varKeyHelp")}{" "}
-              <code className="rounded bg-muted px-1">
+              <code className="rounded-sm bg-muted px-1">
                 {"{{vars."}
                 {(cfg as { var_key?: string }).var_key || "name"}
                 {"}}"}
@@ -287,7 +287,7 @@ function SendButtonsForm({
             <div
               key={i}
               className={cn(
-                "grid grid-cols-1 gap-2 rounded-md border border-border bg-muted/40 p-3",
+                "grid grid-cols-1 gap-2 rounded-md border border-border bg-muted p-3",
                 showAdvanced
                   ? "md:grid-cols-[1fr_2fr_2fr_auto]"
                   : "md:grid-cols-[2fr_2fr_auto]",
@@ -302,14 +302,14 @@ function SendButtonsForm({
                     })
                   }
                   placeholder="reply_id"
-                  className="bg-muted font-mono text-xs"
+                  className="font-mono text-xs"
                 />
               )}
               <Input
                 value={b.title}
                 onChange={(e) => updateButton(i, { title: e.target.value })}
                 placeholder={t("optionTitlePlaceholder")}
-                className="bg-muted"
+                className=""
                 maxLength={20}
               />
               <NodeKeySelect
@@ -323,7 +323,7 @@ function SendButtonsForm({
                 variant="ghost"
                 size="sm"
                 onClick={() => removeButton(i)}
-                className="text-red-400 hover:bg-red-500/10 hover:text-red-300"
+                className="text-destructive hover:bg-destructive/10 hover:text-destructive"
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </Button>
@@ -482,7 +482,7 @@ function SendListForm({
         {sections.map((section, sIdx) => (
           <div
             key={sIdx}
-            className="mb-3 rounded-md border border-border bg-muted/40 p-3"
+            className="mb-3 rounded-md border border-border bg-muted p-3"
           >
             <div className="mb-2 flex items-center gap-2">
               <Input
@@ -491,14 +491,14 @@ function SendListForm({
                   updateSection(sIdx, { title: e.target.value })
                 }
                 placeholder={t("sectionTitlePlaceholder", { count: sIdx + 1 })}
-                className="bg-muted text-xs"
+                className="text-xs"
               />
               {sections.length > 1 && (
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={() => removeSection(sIdx)}
-                  className="shrink-0 text-red-400 hover:bg-red-500/10 hover:text-red-300"
+                  className="shrink-0 text-destructive hover:bg-destructive/10 hover:text-destructive"
                   aria-label="Remover seção"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
@@ -527,7 +527,7 @@ function SendListForm({
                       })
                     }
                     placeholder="reply_id"
-                    className="bg-muted font-mono text-xs"
+                    className="font-mono text-xs"
                   />
                 )}
                 <Input
@@ -536,7 +536,7 @@ function SendListForm({
                     updateRow(sIdx, rIdx, { title: e.target.value })
                   }
                   placeholder={t("rowTitlePlaceholder")}
-                  className="bg-muted"
+                  className=""
                   maxLength={24}
                 />
                 <NodeKeySelect
@@ -552,7 +552,7 @@ function SendListForm({
                   variant="ghost"
                   size="sm"
                   onClick={() => removeRow(sIdx, rIdx)}
-                  className="text-red-400 hover:bg-red-500/10 hover:text-red-300"
+                  className="text-destructive hover:bg-destructive/10 hover:text-destructive"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </Button>
@@ -634,7 +634,7 @@ function ConditionForm({
               onUpdateConfig({ subject: v as ConditionCfg["subject"] })
             }
           >
-            <SelectTrigger className="bg-muted">
+            <SelectTrigger className="">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -657,7 +657,7 @@ function ConditionForm({
               value={cfg.subject_key ?? ""}
               onValueChange={(v) => onUpdateConfig({ subject_key: v })}
             >
-              <SelectTrigger className="bg-muted">
+              <SelectTrigger className="">
                 <SelectValue placeholder="Escolha uma etiqueta…" />
               </SelectTrigger>
               <SelectContent>
@@ -673,7 +673,7 @@ function ConditionForm({
               value={cfg.subject_key ?? ""}
               onValueChange={(v) => onUpdateConfig({ subject_key: v })}
             >
-              <SelectTrigger className="bg-muted">
+              <SelectTrigger className="">
                 <SelectValue placeholder={t("pickField")} />
               </SelectTrigger>
               <SelectContent>
@@ -690,7 +690,7 @@ function ConditionForm({
                 onUpdateConfig({ subject_key: e.target.value })
               }
               placeholder={subject === "var" ? t("varKeyPlaceholder") : t("tagUuidPlaceholder")}
-              className="bg-muted font-mono text-xs"
+              className="font-mono text-xs"
             />
           )}
         </div>
@@ -710,7 +710,7 @@ function ConditionForm({
               onUpdateConfig({ operator: v as ConditionCfg["operator"] })
             }
           >
-            <SelectTrigger className="bg-muted">
+            <SelectTrigger className="">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -727,7 +727,7 @@ function ConditionForm({
             <Input
               value={cfg.value ?? ""}
               onChange={(e) => onUpdateConfig({ value: e.target.value })}
-              className="bg-muted"
+              className=""
             />
           </div>
         )}
@@ -789,7 +789,7 @@ function SetTagForm({
               onUpdateConfig({ mode: v as SetTagCfg["mode"] })
             }
           >
-            <SelectTrigger className="bg-muted">
+            <SelectTrigger className="">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -805,7 +805,7 @@ function SetTagForm({
               value={cfg.tag_id ?? ""}
               onValueChange={(v) => onUpdateConfig({ tag_id: v })}
             >
-              <SelectTrigger className="bg-muted">
+              <SelectTrigger className="">
                 <SelectValue placeholder="Escolha uma etiqueta…" />
               </SelectTrigger>
               <SelectContent>
@@ -821,7 +821,7 @@ function SetTagForm({
               value={cfg.tag_id ?? ""}
               onChange={(e) => onUpdateConfig({ tag_id: e.target.value })}
               placeholder={t("tagUuidPlaceholder")}
-              className="bg-muted font-mono text-xs"
+              className="font-mono text-xs"
             />
           )}
         </div>
@@ -961,7 +961,7 @@ function SendMediaForm({
             });
           }}
         >
-          <SelectTrigger className="bg-muted">
+          <SelectTrigger className="">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -978,13 +978,13 @@ function SendMediaForm({
         <label className="mb-1 block text-xs text-muted-foreground">{t("fileLabel")}</label>
         {cfg.media_url ? (
           <div className="flex items-center gap-2 rounded-md border border-border bg-muted px-3 py-2 text-xs">
-            <Paperclip className="h-3.5 w-3.5 shrink-0 text-cyan-400" />
+            <Paperclip className="h-3.5 w-3.5 shrink-0 text-info-ink" />
             {isSafeLinkUrl(cfg.media_url) ? (
               <a
                 href={cfg.media_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="min-w-0 flex-1 truncate text-foreground hover:text-cyan-300"
+                className="min-w-0 flex-1 truncate text-foreground hover:text-info-ink"
                 title={displayName || cfg.media_url}
               >
                 {displayName || cfg.media_url}
@@ -997,7 +997,7 @@ function SendMediaForm({
             <button
               type="button"
               onClick={handleClear}
-              className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+              className="rounded-sm p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
               aria-label={t("removeFile")}
               disabled={uploading}
             >
@@ -1009,7 +1009,7 @@ function SendMediaForm({
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={uploading}
-            className="flex w-full items-center justify-center gap-2 rounded-md border border-dashed border-border bg-card px-3 py-4 text-xs text-muted-foreground transition-colors hover:border-border hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-md border border-dashed border-border bg-card px-3 py-4 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:cursor-not-allowed disabled:opacity-60"
           >
             {uploading ? (
               <>
@@ -1054,7 +1054,7 @@ function SendMediaForm({
             value={cfg.filename ?? ""}
             onChange={(e) => onUpdateConfig({ filename: e.target.value })}
             placeholder={t("filenamePlaceholder")}
-            className="bg-muted text-xs"
+            className="text-xs"
           />
         </div>
       )}

@@ -45,28 +45,28 @@ const ROLE_CHIP: Record<
     labelKey: "roleOwner",
     // Amber: scarce, immutable, "the boss" — gets visual emphasis.
     className:
-      "border-amber-500/40 bg-amber-500/10 text-amber-300",
+      "border-transparent bg-warning/15 text-warning-ink",
   },
   admin: {
     icon: Shield,
     labelKey: "roleAdmin",
     // Primary-tinted: significant but not as scarce as owner.
     className:
-      "border-primary/40 bg-primary/10 text-primary",
+      "border-transparent bg-primary/10 text-primary",
   },
   agent: {
     icon: UserCog,
     labelKey: "roleAgent",
     // Neutral slate: the operational default.
     className:
-      "border-border bg-muted text-foreground",
+      "border-transparent bg-muted text-foreground",
   },
   viewer: {
     icon: User,
     labelKey: "roleViewer",
     // Muted slate: read-only role; visually quieter than agent.
     className:
-      "border-border bg-card text-muted-foreground",
+      "border-transparent bg-muted text-muted-foreground",
   },
 };
 import {
@@ -185,7 +185,7 @@ export function Sidebar({
         aria-label={t("closeMenu")}
         onClick={onClose}
         className={cn(
-          "fixed inset-0 z-30 bg-background/70 backdrop-blur-sm transition-opacity lg:hidden",
+          "fixed inset-0 z-30 bg-[#060807a6] transition-opacity lg:hidden",
           open
             ? "pointer-events-auto opacity-100"
             : "pointer-events-none opacity-0",
@@ -195,12 +195,12 @@ export function Sidebar({
       <aside
         className={cn(
           // Mobile: fixed drawer that slides in from the left.
-          "fixed inset-y-0 left-0 z-40 flex h-full w-64 flex-col border-r border-border bg-card",
+          "fixed inset-y-0 left-0 z-40 flex h-full w-64 flex-col border-r border-border bg-background",
           "transition-transform duration-200 ease-out will-change-transform",
           open ? "translate-x-0" : "-translate-x-full",
           // Desktop: static, always visible — reset all the mobile framing.
           "lg:static lg:z-0 lg:translate-x-0 lg:transition-none",
-          collapsed ? "lg:w-16" : "lg:w-60",
+          collapsed ? "lg:w-[76px]" : "lg:w-[244px]",
         )}
         aria-label="Principal"
       >
@@ -208,17 +208,17 @@ export function Sidebar({
             close button is hidden since the sidebar is always-visible. */}
         <div
           className={cn(
-            "flex h-14 shrink-0 items-center justify-between gap-2 border-b border-border px-4",
+            "flex h-16 shrink-0 items-center justify-between gap-2 px-5",
             collapsed && "lg:justify-center lg:px-0",
           )}
         >
-          <Link href="/painel" className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+          <Link href="/painel" className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-md bg-primary text-primary-foreground">
               <MessageSquare className="h-4 w-4" />
             </div>
             <span
               className={cn(
-                "text-sm font-semibold text-foreground",
+                "text-base font-semibold tracking-[-0.015em] text-foreground",
                 collapsed && "lg:hidden",
               )}
             >
@@ -236,8 +236,8 @@ export function Sidebar({
         </div>
 
         {/* Main navigation */}
-        <nav className="flex-1 overflow-y-auto px-3 py-4">
-          <ul className="flex flex-col gap-1">
+        <nav className="flex-1 overflow-y-auto px-3 py-2">
+          <ul className="flex flex-col gap-0.5">
             {navItems.map((item) => {
               const isActive =
                 pathname === item.href ||
@@ -260,14 +260,14 @@ export function Sidebar({
                     title={collapsed ? t(item.labelKey as string) : undefined}
                     className={cn(
                       // Taller on mobile so fingers can hit the row reliably (≥44px).
-                      "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors lg:py-2",
+                      "flex min-h-11 items-center gap-3 rounded-[13px] px-3 py-2 text-sm font-medium transition-colors",
                       collapsed && "lg:justify-center lg:px-0",
                       isActive
-                        ? "bg-primary/10 text-primary"
-                        : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                        ? "bg-muted text-foreground"
+                        : "text-muted-foreground hover:text-foreground",
                     )}
                   >
-                    <item.icon className="h-4 w-4 shrink-0" />
+                    <item.icon className="h-5 w-5 shrink-0" />
                     <span
                       className={cn(
                         "flex-1",
@@ -279,7 +279,7 @@ export function Sidebar({
                     {item.beta && !collapsed && (
                       <span
                         aria-label={t("beta")}
-                        className="rounded-full border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-amber-300"
+                        className="rounded-full border border-warning/40 bg-warning/10 px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-warning-ink"
                       >
                         {t("beta")}
                       </span>
@@ -296,7 +296,7 @@ export function Sidebar({
                     {showNotificationBadge && (
                       <span
                         aria-label={t("unreadNotifications", { count: unreadNotifications })}
-                        className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground"
+                        className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[11px] font-semibold text-primary-foreground"
                       >
                         {unreadNotifications > 9 ? "9+" : unreadNotifications}
                       </span>
@@ -309,7 +309,7 @@ export function Sidebar({
 
           <div className="my-4 border-t border-border" />
 
-          <ul className="flex flex-col gap-1">
+          <ul className="flex flex-col gap-0.5">
             {bottomNavItems.map((item) => {
               const isActive = pathname.startsWith(item.href);
               return (
@@ -318,14 +318,14 @@ export function Sidebar({
                     href={item.href}
                     title={collapsed ? t(item.labelKey as string) : undefined}
                     className={cn(
-                      "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors lg:py-2",
+                      "flex min-h-11 items-center gap-3 rounded-[13px] px-3 py-2 text-sm font-medium transition-colors",
                       collapsed && "lg:justify-center lg:px-0",
                       isActive
-                        ? "bg-primary/10 text-primary"
-                        : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                        ? "bg-muted text-foreground"
+                        : "text-muted-foreground hover:text-foreground",
                     )}
                   >
-                    <item.icon className="h-4 w-4 shrink-0" />
+                    <item.icon className="h-5 w-5 shrink-0" />
                     <span className={cn(collapsed && "lg:hidden")}>
                       {t(item.labelKey as string)}
                     </span>
@@ -349,9 +349,9 @@ export function Sidebar({
               )}
             >
               {collapsed ? (
-                <PanelLeftOpen className="h-4 w-4 shrink-0" />
+                <PanelLeftOpen className="h-5 w-5 shrink-0" />
               ) : (
-                <PanelLeftClose className="h-4 w-4 shrink-0" />
+                <PanelLeftClose className="h-5 w-5 shrink-0" />
               )}
               {!collapsed && (
                 <span className="flex-1 text-left">{t("collapseSidebar")}</span>
@@ -392,7 +392,7 @@ export function Sidebar({
                   const Icon = meta.icon;
                   return (
                     <span
-                      className={`ml-auto inline-flex shrink-0 items-center gap-1 rounded-full border px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider ${meta.className}`}
+                      className={`ml-auto inline-flex shrink-0 items-center gap-1 rounded-full border px-1.5 py-0.5 text-[11px] font-medium uppercase tracking-wider ${meta.className}`}
                     >
                       <Icon className="size-3" />
                       {t(meta.labelKey as string)}

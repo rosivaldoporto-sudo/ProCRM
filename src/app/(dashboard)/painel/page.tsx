@@ -132,10 +132,11 @@ export default function DashboardPage() {
   )
 
   return (
-    <div className="space-y-5">
-      {/* Header */}
+    <div className="space-y-6">
+      {/* Palco: título e números do dia */}
+      <section className="space-y-5 rounded-[28px] bg-stage p-4 sm:p-6">
       <div>
-        <h1 className="text-2xl font-bold text-foreground">{t('title')}</h1>
+        <h1 className="page-title text-foreground">{t('title')}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {t('description')}
         </p>
@@ -197,6 +198,7 @@ export default function DashboardPage() {
           </>
         )}
       </div>
+      </section>
 
       {/* Quick actions */}
       <QuickActions />

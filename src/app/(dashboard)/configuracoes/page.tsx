@@ -19,7 +19,7 @@ import {
 // Só a seção aberta é renderizada, então cada uma carrega sob demanda em vez
 // de todas (template manager, WhatsApp, chaves de API...) no primeiro acesso.
 function PanelLoading() {
-  return <div className="h-40 animate-pulse rounded-lg bg-muted/40" />;
+  return <div className="h-40 animate-pulse rounded-lg bg-muted" />;
 }
 
 const ProfileForm = dynamic(() => import('@/components/settings/profile-form').then((m) => m.ProfileForm), { loading: PanelLoading });
@@ -109,7 +109,7 @@ function SettingsPageInner() {
   return (
     <div>
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-foreground">
+        <h1 className="page-title text-foreground">
           {t('pageTitle')}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">

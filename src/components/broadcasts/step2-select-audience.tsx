@@ -474,7 +474,7 @@ export function Step2SelectAudience({
               className={`flex items-start gap-3 rounded-xl border p-4 text-left transition-all ${
                 isSelected
                   ? 'border-primary bg-primary/5 ring-1 ring-primary/30'
-                  : 'border-border bg-card/50 hover:border-border'
+                  : 'border-transparent bg-card'
               }`}
             >
               <div
@@ -498,7 +498,7 @@ export function Step2SelectAudience({
       </div>
 
       {audience.type === 'tags' && (
-        <div className="rounded-xl border border-border bg-card/50 p-4">
+        <div className="rounded-xl border border-transparent bg-card p-4">
           <p className="mb-3 text-sm font-medium text-foreground">{t('selectAudience.selectTags')}</p>
           {loadingTags ? (
             <Loader2 className="h-5 w-5 animate-spin text-primary" />
@@ -534,7 +534,7 @@ export function Step2SelectAudience({
       )}
 
       {audience.type === 'custom_field' && (
-        <div className="space-y-3 rounded-xl border border-border bg-card/50 p-4">
+        <div className="space-y-3 rounded-xl border border-transparent bg-card p-4">
           <p className="text-sm font-medium text-foreground">{t('selectAudience.method.customField')}</p>
           {loadingFields ? (
             <Loader2 className="h-5 w-5 animate-spin text-primary" />
@@ -547,7 +547,7 @@ export function Step2SelectAudience({
               <select
                 value={audience.customField?.fieldId ?? ''}
                 onChange={(e) => updateCustomField({ fieldId: e.target.value })}
-                className="h-9 rounded-lg border border-border bg-muted px-2.5 text-sm text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                className="h-9 rounded-lg border px-2.5 text-sm text-foreground outline-none border-transparent bg-field focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <option value="">{t('selectAudience.selectField')}</option>
                 {customFields.map((f) => (
@@ -563,7 +563,7 @@ export function Step2SelectAudience({
                     operator: e.target.value as CustomFieldOperator,
                   })
                 }
-                className="h-9 rounded-lg border border-border bg-muted px-2.5 text-sm text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                className="h-9 rounded-lg border px-2.5 text-sm text-foreground outline-none border-transparent bg-field focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {OPERATOR_OPTIONS.map((op: { value: CustomFieldOperator; label: string }) => (
                   <option key={op.value} value={op.value}>
@@ -576,7 +576,7 @@ export function Step2SelectAudience({
                 value={audience.customField?.value ?? ''}
                 onChange={(e) => updateCustomField({ value: e.target.value })}
                 placeholder={t('selectAudience.valuePlaceholder')}
-                className="h-9 rounded-lg border border-border bg-muted px-2.5 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-primary focus:ring-1 focus:ring-primary"
+                className="h-9 rounded-lg border px-2.5 text-sm text-foreground outline-none placeholder:text-muted-foreground border-transparent bg-field focus-visible:ring-2 focus-visible:ring-ring"
               />
             </div>
           )}
@@ -584,7 +584,7 @@ export function Step2SelectAudience({
       )}
 
       {audience.type === 'manual_list' && (
-        <div className="rounded-xl border border-border bg-card/50 p-4">
+        <div className="rounded-xl border border-transparent bg-card p-4">
           <div className="mb-3 flex items-center justify-between">
             <p className="text-sm font-medium text-foreground">{t('selectAudience.manualListTitle')}</p>
             <Dialog open={manualDialogOpen} onOpenChange={setManualDialogOpen}>
@@ -615,7 +615,7 @@ export function Step2SelectAudience({
                       onChange={(e) => setManualPasteText(e.target.value)}
                       placeholder={t('selectAudience.manualListPastePlaceholder')}
                       rows={4}
-                      className="w-full rounded-lg border border-border bg-muted p-2.5 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-primary focus:ring-1 focus:ring-primary"
+                      className="w-full rounded-lg border p-2.5 text-sm text-foreground outline-none placeholder:text-muted-foreground border-transparent bg-field focus-visible:ring-2 focus-visible:ring-ring"
                     />
                     <Button
                       size="sm"
@@ -638,7 +638,7 @@ export function Step2SelectAudience({
                         value={manualName}
                         onChange={(e) => setManualName(e.target.value)}
                         placeholder={t('selectAudience.manualListNamePlaceholder')}
-                        className="border-border bg-muted text-foreground placeholder:text-muted-foreground"
+                        className="text-foreground placeholder:text-muted-foreground"
                       />
                     </div>
                     <div className="flex-1 space-y-1">
@@ -647,7 +647,7 @@ export function Step2SelectAudience({
                         value={manualPhone}
                         onChange={(e) => setManualPhone(e.target.value)}
                         placeholder={t('selectAudience.manualListPhonePlaceholder')}
-                        className="border-border bg-muted text-foreground placeholder:text-muted-foreground"
+                        className="text-foreground placeholder:text-muted-foreground"
                       />
                     </div>
                     <Button
@@ -677,7 +677,7 @@ export function Step2SelectAudience({
                 {audience.csvContacts.map((contact, index) => (
                   <div
                     key={index}
-                    className="flex items-center justify-between rounded-lg border border-border bg-muted/50 px-3 py-2"
+                    className="flex items-center justify-between rounded-lg border border-border bg-muted px-3 py-2"
                   >
                     <div className="min-w-0 flex-1">
                       <p className="text-sm text-foreground truncate">
@@ -687,7 +687,7 @@ export function Step2SelectAudience({
                     </div>
                     <button
                       onClick={() => removeManualContact(index)}
-                      className="ml-2 shrink-0 rounded p-1 text-muted-foreground hover:bg-red-500/10 hover:text-red-400"
+                      className="ml-2 shrink-0 rounded-sm p-1 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -697,7 +697,7 @@ export function Step2SelectAudience({
               {audience.csvContacts.length > 0 && (
                 <button
                   onClick={() => onUpdate({ ...audience, csvContacts: [] })}
-                  className="text-xs text-red-400 hover:text-red-300"
+                  className="text-xs text-destructive hover:text-destructive"
                 >
                   {t('selectAudience.manualListClear')}
                 </button>
@@ -710,7 +710,7 @@ export function Step2SelectAudience({
       )}
 
       {audience.type === 'csv' && (
-        <div className="rounded-xl border border-border bg-card/50 p-4">
+        <div className="rounded-xl border border-transparent bg-card p-4">
           <div className="mb-3 flex items-center justify-between">
             <p className="text-sm font-medium text-foreground">{t('selectAudience.method.csv')}</p>
             {audience.csvContacts && audience.csvContacts.length > 0 && (
@@ -721,7 +721,7 @@ export function Step2SelectAudience({
                   setCsvError(null);
                   if (fileInputRef.current) fileInputRef.current.value = '';
                 }}
-                className="text-xs text-red-400 hover:text-red-300"
+                className="text-xs text-destructive hover:text-destructive"
               >
                 {t('selectAudience.manualListClear')}
               </button>
@@ -749,11 +749,11 @@ export function Step2SelectAudience({
               </>
             ) : (
               <>
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted/80 ring-1 ring-border/80 transition-colors">
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted ring-1 ring-border/80 transition-colors">
                   <Upload className="h-5 w-5 text-muted-foreground" />
                 </div>
                 <p className="text-sm text-muted-foreground">{t('selectAudience.uploadCsv')}</p>
-                <p className="text-[11px] text-muted-foreground">{t('selectAudience.csvFormatDesc')}</p>
+                <p className="text-xs text-muted-foreground">{t('selectAudience.csvFormatDesc')}</p>
               </>
             )}
           </div>
@@ -767,7 +767,7 @@ export function Step2SelectAudience({
           />
 
           {csvError && (
-            <p className="mt-2 text-xs text-red-400">{csvError}</p>
+            <p className="mt-2 text-xs text-destructive">{csvError}</p>
           )}
 
           {audience.csvContacts && audience.csvContacts.length > 0 && (
@@ -779,7 +779,7 @@ export function Step2SelectAudience({
                 {audience.csvContacts.slice(0, 50).map((contact, index) => (
                   <div
                     key={index}
-                    className="flex items-center justify-between rounded-lg border border-border bg-muted/50 px-3 py-2"
+                    className="flex items-center justify-between rounded-lg border border-border bg-muted px-3 py-2"
                   >
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm text-foreground">
@@ -792,7 +792,7 @@ export function Step2SelectAudience({
                         const updated = audience.csvContacts?.filter((_, i) => i !== index) ?? [];
                         onUpdate({ ...audience, csvContacts: updated });
                       }}
-                      className="ml-2 shrink-0 rounded p-1 text-muted-foreground hover:bg-red-500/10 hover:text-red-400"
+                      className="ml-2 shrink-0 rounded-sm p-1 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -812,10 +812,10 @@ export function Step2SelectAudience({
       {/* Existing contacts warning — CSV & Manual List */}
       {(audience.type === 'csv' || audience.type === 'manual_list') &&
         existingContacts.length > 0 && (
-          <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4">
+          <div className="rounded-xl border border-warning/30 bg-warning/10 p-4">
             <div className="mb-3 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <AlertTriangle className="h-4 w-4 text-amber-400" />
+                <AlertTriangle className="h-4 w-4 text-warning-ink" />
                 <p className="text-sm font-medium text-foreground">
                   {t('selectAudience.existingContactsTitle', {
                     count: existingContacts.length,
@@ -826,7 +826,7 @@ export function Step2SelectAudience({
                 size="sm"
                 variant="outline"
                 onClick={discardExistingContacts}
-                className="border-amber-500/30 text-amber-400 hover:bg-amber-500/10 hover:text-amber-300"
+                className="border-warning/30 text-warning-ink hover:bg-warning/10 hover:text-warning-ink"
               >
                 {t('selectAudience.discardAllExisting')}
               </Button>
@@ -840,7 +840,7 @@ export function Step2SelectAudience({
                 return (
                   <div
                     key={contact.normalized}
-                    className="flex items-center gap-3 rounded-lg border border-amber-500/20 bg-amber-500/5 px-3 py-2"
+                    className="flex items-center gap-3 rounded-lg border border-warning/20 bg-warning/10 px-3 py-2"
                   >
                     <div className="w-32 min-w-0 shrink-0 sm:w-44">
                       <p className="truncate text-sm text-foreground">
@@ -860,9 +860,9 @@ export function Step2SelectAudience({
                             <span
                               key={tag.id}
                               title={tag.name}
-                              className={`inline-flex max-w-full items-center rounded-full border px-2 py-0.5 text-[11px] font-medium ${
+                              className={`inline-flex max-w-full items-center rounded-full border px-2 py-0.5 text-xs font-medium ${
                                 isExcluded
-                                  ? 'border-red-500/30 bg-red-500/10 text-red-500'
+                                  ? 'border-destructive/30 bg-destructive/10 text-destructive'
                                   : 'border-border bg-muted text-muted-foreground'
                               }`}
                             >
@@ -878,7 +878,7 @@ export function Step2SelectAudience({
                     </div>
                     <button
                       onClick={() => discardSingleExisting(contact.normalized)}
-                      className="shrink-0 rounded p-1 text-muted-foreground hover:bg-red-500/10 hover:text-red-400"
+                      className="shrink-0 rounded-sm p-1 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                       title={t('selectAudience.discardExisting')}
                     >
                       <Trash2 className="h-4 w-4" />
@@ -893,7 +893,7 @@ export function Step2SelectAudience({
       {/* Checking duplicates indicator */}
       {(audience.type === 'csv' || audience.type === 'manual_list') &&
         isCheckingDuplicates && (
-          <div className="flex items-center gap-2 rounded-xl border border-border bg-card/50 p-4">
+          <div className="flex items-center gap-2 rounded-xl border border-transparent bg-card p-4">
             <Loader2 className="h-4 w-4 animate-spin text-primary" />
             <span className="text-xs text-muted-foreground">
               {t('selectAudience.checkingDuplicates')}
@@ -902,9 +902,9 @@ export function Step2SelectAudience({
         )}
 
       {/* Exclude list — applies regardless of audience type */}
-      <div className="rounded-xl border border-border bg-card/50 p-4">
+      <div className="rounded-xl border border-transparent bg-card p-4">
         <div className="mb-3 flex items-center gap-2">
-          <X className="h-4 w-4 text-red-400" />
+          <X className="h-4 w-4 text-destructive" />
           <p className="text-sm font-medium text-foreground">
             {t('selectAudience.excludeTags')}
           </p>
@@ -921,7 +921,7 @@ export function Step2SelectAudience({
                   onClick={() => toggleExcludeTag(tag.id)}
                   className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium transition-all ${
                     isExcluded
-                      ? 'border-red-500/30 bg-red-500/10 text-red-300'
+                      ? 'border-destructive/30 bg-destructive/10 text-destructive'
                       : 'border-border bg-muted text-muted-foreground hover:border-border'
                   }`}
                 >
@@ -938,7 +938,7 @@ export function Step2SelectAudience({
       </div>
 
       {/* Audience Summary */}
-      <div className="rounded-xl border border-border bg-card/50 p-4">
+      <div className="rounded-xl border border-transparent bg-card p-4">
         <p className="mb-2 text-sm font-medium text-foreground">{t('selectAudience.audienceSummary')}</p>
         {isCountLoading ? (
           <div className="flex items-center gap-2">

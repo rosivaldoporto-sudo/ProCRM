@@ -307,10 +307,10 @@ export function WhatsAppQrConnect() {
             </CardTitle>
             <CardDescription className="text-muted-foreground">
               As credenciais do Uazapi são lidas das variáveis de ambiente. Adicione{' '}
-              <code className="bg-muted px-1 rounded">UAZAPI_SERVER_URL</code> e{' '}
-              <code className="bg-muted px-1 rounded">UAZAPI_ADMIN_TOKEN</code> (ou{' '}
-              <code className="bg-muted px-1 rounded">UAZAPI_INSTANCE_TOKEN</code>) no{' '}
-              <code className="bg-muted px-1 rounded">.env</code> e recarregue a página.
+              <code className="bg-muted px-1 rounded-sm">UAZAPI_SERVER_URL</code> e{' '}
+              <code className="bg-muted px-1 rounded-sm">UAZAPI_ADMIN_TOKEN</code> (ou{' '}
+              <code className="bg-muted px-1 rounded-sm">UAZAPI_INSTANCE_TOKEN</code>) no{' '}
+              <code className="bg-muted px-1 rounded-sm">.env</code> e recarregue a página.
             </CardDescription>
           </CardHeader>
         </Card>
@@ -320,13 +320,13 @@ export function WhatsAppQrConnect() {
           <Alert className="bg-card border-border">
             <div className="flex items-center gap-2">
               {connectionStatus === 'connected' ? (
-                <CheckCircle2 className="size-4 text-emerald-500" />
+                <CheckCircle2 className="size-4 text-success-ink" />
               ) : connectionStatus === 'connecting' ? (
-                <Loader2 className="size-4 animate-spin text-amber-500" />
+                <Loader2 className="size-4 animate-spin text-warning-ink" />
               ) : connectionStatus === 'qrcode' ? (
-                <QrCode className="size-4 text-amber-500" />
+                <QrCode className="size-4 text-warning-ink" />
               ) : (
-                <XCircle className="size-4 text-red-500" />
+                <XCircle className="size-4 text-destructive" />
               )}
               <AlertTitle className="text-foreground mb-0">
                 {connectionStatus === 'connected'
@@ -378,7 +378,7 @@ export function WhatsAppQrConnect() {
             <Button
               onClick={handleConnect}
               disabled={connecting}
-              className="bg-emerald-700 hover:bg-emerald-600 text-white"
+              className="bg-success-ink hover:bg-success-ink/90 text-background"
             >
               {connecting ? (
                 <>
@@ -397,7 +397,7 @@ export function WhatsAppQrConnect() {
                 variant="outline"
                 onClick={handleDisconnect}
                 disabled={disconnecting}
-                className="border-red-900 text-red-400 hover:text-red-300 hover:bg-red-950/40"
+                className="border-destructive/30 text-destructive hover:text-destructive hover:bg-destructive/10"
               >
                 {disconnecting ? (
                   <>
@@ -433,7 +433,7 @@ export function WhatsAppQrConnect() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               {qrMode === 'connected' ? (
-                <CheckCircle2 className="size-5 text-emerald-500" />
+                <CheckCircle2 className="size-5 text-success-ink" />
               ) : qrMode === 'qrcode' ? (
                 <QrCode className="size-5" />
               ) : (
@@ -490,7 +490,7 @@ export function WhatsAppQrConnect() {
 
           {qrMode === 'connected' && (
             <div className="flex flex-col items-center gap-2 py-6">
-              <CheckCircle2 className="size-10 text-emerald-500" />
+              <CheckCircle2 className="size-10 text-success-ink" />
               <p className="text-sm text-muted-foreground">
                 {profileName ? `Conectado como ${profileName}` : 'Conexão estabelecida'}
               </p>

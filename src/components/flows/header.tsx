@@ -79,16 +79,16 @@ export function EditorHeader() {
           placeholder="Nome do fluxo"
           spellCheck={false}
           aria-label="Nome do fluxo"
-          className="min-w-[120px] max-w-[340px] rounded-lg border border-transparent bg-transparent px-2 py-1 text-lg font-bold leading-tight tracking-tight text-foreground outline-none transition-colors hover:bg-muted focus:border-primary focus:bg-transparent focus:shadow-[0_0_0_3px_var(--primary-soft)]"
+          className="min-w-[120px] max-w-[340px] rounded-lg border px-2 py-1 text-lg font-semibold leading-tight tracking-tight text-foreground outline-none transition-colors hover:bg-muted focus:bg-transparent border-transparent bg-transparent focus-visible:ring-2 focus-visible:ring-ring"
         />
         <StatusChip status={state.status} />
         {dirty && (
           <span
-            className="inline-flex shrink-0 items-center gap-1.5 text-[10px] font-medium uppercase tracking-wide text-amber-300"
+            className="inline-flex shrink-0 items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-warning-ink"
             title="Alterações não salvas: clique em Salvar para mantê-las"
             aria-live="polite"
           >
-            <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+            <span className="h-1.5 w-1.5 rounded-full bg-warning" />
             Editado
           </span>
         )}
@@ -102,7 +102,7 @@ export function EditorHeader() {
           >
             <History className="h-3.5 w-3.5" />
             Execuções
-            <span className="ml-0.5 rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+            <span className="ml-0.5 rounded-sm bg-muted px-1.5 py-0.5 font-mono text-xs text-muted-foreground">
               {flow.execution_count}
             </span>
           </Button>
@@ -110,7 +110,7 @@ export function EditorHeader() {
             variant="ghost"
             size="sm"
             onClick={() => void deleteFlow()}
-            className="text-red-400 hover:bg-red-500/10 hover:text-red-300"
+            className="text-destructive hover:bg-destructive/10 hover:text-destructive"
           >
             <Trash2 className="h-3.5 w-3.5" />
             Excluir
@@ -168,7 +168,7 @@ export function EditorHeader() {
         }
         placeholder="Adicione uma descrição curta (interna: os clientes não veem)"
         aria-label="Descrição do fluxo"
-        className="w-full max-w-[78ch] rounded-md border border-transparent bg-transparent px-2 py-1 text-[13px] text-muted-foreground outline-none transition-colors placeholder:text-muted-foreground/60 hover:bg-muted/50 focus:border-primary focus:bg-transparent focus:text-foreground"
+        className="w-full max-w-[78ch] rounded-md border px-2 py-1 text-[13px] text-muted-foreground outline-none transition-colors placeholder:text-muted-foreground/60 hover:bg-muted/50 focus:bg-transparent focus:text-foreground border-transparent bg-transparent focus-visible:ring-2 focus-visible:ring-ring"
       />
     </div>
   );
@@ -183,11 +183,11 @@ function StatusChip({ status }: { status: BuilderState["status"] }) {
       label: "Rascunho",
     },
     active: {
-      cls: "border-emerald-600/40 bg-emerald-500/10 text-emerald-300",
+      cls: "border-success/40 bg-success/10 text-success-ink",
       label: "Ativo",
     },
     archived: {
-      cls: "border-border bg-muted/50 text-muted-foreground",
+      cls: "border-border bg-muted text-muted-foreground",
       label: "Arquivado",
     },
   }[status];

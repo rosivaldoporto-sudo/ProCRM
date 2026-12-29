@@ -79,7 +79,7 @@ export function AiOrganizeButton({ pipelineId, onOrganized }: AiOrganizeButtonPr
         size="sm"
         disabled={loading || !canEdit}
         onClick={handleOrganize}
-        className="border-border bg-card text-foreground hover:bg-muted"
+        className="border-border bg-card text-foreground hover:bg-accent"
         title={
           !canEdit
             ? 'Somente leitura: seu papel não permite organizar o funil'
@@ -112,10 +112,10 @@ export function AiOrganizeButton({ pipelineId, onOrganized }: AiOrganizeButtonPr
                 {movedItems.map((r) => (
                   <div
                     key={r.deal_id}
-                    className="rounded-lg border border-green-500/20 bg-green-500/5 p-3 space-y-1"
+                    className="rounded-lg border border-success/20 bg-success/10 p-3 space-y-1"
                   >
                     <div className="flex items-center gap-2 text-sm">
-                      <CheckCircle2 className="h-4 w-4 text-green-500 shrink-0" />
+                      <CheckCircle2 className="h-4 w-4 text-success-ink shrink-0" />
                       <span className="font-medium text-foreground truncate">{r.title}</span>
                     </div>
                     <div className="flex items-center gap-2 text-xs text-muted-foreground ml-6">
@@ -162,10 +162,10 @@ export function AiOrganizeButton({ pipelineId, onOrganized }: AiOrganizeButtonPr
                 {errorItems.map((r) => (
                   <div
                     key={r.deal_id}
-                    className="rounded-lg border border-red-500/20 bg-red-500/5 p-3 space-y-1"
+                    className="rounded-lg border border-destructive/20 bg-destructive/10 p-3 space-y-1"
                   >
                     <div className="flex items-center gap-2 text-sm">
-                      <AlertCircle className="h-4 w-4 text-red-500 shrink-0" />
+                      <AlertCircle className="h-4 w-4 text-destructive shrink-0" />
                       <span className="text-foreground truncate">{r.title}</span>
                     </div>
                     <p className="text-xs text-muted-foreground ml-6">{r.reason}</p>

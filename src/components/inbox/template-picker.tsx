@@ -337,11 +337,11 @@ export function TemplatePicker({
                         <p className="truncate text-sm font-medium text-popover-foreground">
                           {t.name}
                         </p>
-                        <Badge className="border border-primary/30 bg-primary/20 text-[10px] text-primary">
+                        <Badge className="border border-primary/30 bg-primary/20 text-[11px] text-primary">
                           {t.category}
                         </Badge>
                         {t.language && (
-                          <span className="text-[10px] uppercase text-muted-foreground">
+                          <span className="text-[11px] uppercase text-muted-foreground">
                             {t.language}
                           </span>
                         )}
@@ -379,7 +379,7 @@ export function TemplatePicker({
                         : t("videoLabel"),
                   })}
                 </Label>
-                <p className="text-[10px] text-muted-foreground">
+                <p className="text-[11px] text-muted-foreground">
                   {slots.headerMediaType === "image"
                     ? t("mediaFormatsHintImage")
                     : t("mediaFormatsHintVideo")}
@@ -430,7 +430,7 @@ export function TemplatePicker({
                     type="button"
                     onClick={() => mediaInputRef.current?.click()}
                     disabled={mediaUploading}
-                    className="flex w-full flex-col items-center justify-center gap-2 rounded-md border border-dashed border-border bg-muted/40 px-4 py-8 text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-60"
+                    className="flex w-full flex-col items-center justify-center gap-2 rounded-md border border-dashed border-border bg-muted px-4 py-8 text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {mediaUploading ? (
                       <>
@@ -470,7 +470,7 @@ export function TemplatePicker({
                   value={headerText}
                   onChange={(e) => setHeaderText(e.target.value)}
                   placeholder={t("headerValuePlaceholder")}
-                  className="border-border bg-muted text-foreground placeholder:text-muted-foreground"
+                  className="text-foreground placeholder:text-muted-foreground"
                 />
               </div>
             )}
@@ -485,7 +485,7 @@ export function TemplatePicker({
                     setParams(next);
                   }}
                   placeholder={t("bodyValuePlaceholder", { val: `{{${v}}}` })}
-                  className="border-border bg-muted text-foreground placeholder:text-muted-foreground"
+                  className="text-foreground placeholder:text-muted-foreground"
                 />
               </div>
             ))}
@@ -503,9 +503,9 @@ export function TemplatePicker({
                     }))
                   }
                   placeholder={t("urlSuffixValuePlaceholder")}
-                  className="border-border bg-muted text-foreground placeholder:text-muted-foreground"
+                  className="text-foreground placeholder:text-muted-foreground"
                 />
-                <p className="text-[10px] text-muted-foreground break-all">
+                <p className="text-[11px] text-muted-foreground break-all">
                   {t("finalUrl", { url: slot.url.replace(/\{\{1\}\}/g, buttonParams[slot.index] || "{{1}}") })}
                 </p>
               </div>

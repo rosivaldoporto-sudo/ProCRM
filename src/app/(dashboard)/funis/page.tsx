@@ -354,14 +354,14 @@ export default function PipelinesPage() {
     return (
       <div className="space-y-6">
         <div className="flex items-center justify-between">
-          <div className="bg-muted h-8 w-48 animate-pulse rounded" />
+          <div className="bg-muted h-8 w-48 animate-pulse rounded-sm" />
           <div className="bg-muted h-9 w-28 animate-pulse rounded-lg" />
         </div>
         <div className="flex gap-3">
           {[1, 2, 3, 4, 5].map((i) => (
             <div
               key={i}
-              className="bg-muted/50 h-96 w-72 animate-pulse rounded-xl"
+              className="bg-muted h-96 w-72 animate-pulse rounded-xl"
             />
           ))}
         </div>
@@ -376,7 +376,7 @@ export default function PipelinesPage() {
         <div className="flex items-center gap-3">
           {/* Pipeline selector dropdown */}
           <DropdownMenu>
-            <DropdownMenuTrigger className="border-border bg-card text-foreground hover:bg-muted data-[popup-open]:bg-muted inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm transition-colors">
+            <DropdownMenuTrigger className="border-transparent bg-card text-foreground hover:bg-accent data-[popup-open]:bg-muted inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm transition-colors">
               <GitBranch className="text-primary h-4 w-4" />
               <span className="font-semibold">
                 {selectedPipeline?.name ?? t('selectPipeline')}
@@ -420,7 +420,7 @@ export default function PipelinesPage() {
           </DropdownMenu>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {selectedPipelineId && (
             <AiOrganizeButton
               pipelineId={selectedPipelineId}
@@ -432,7 +432,7 @@ export default function PipelinesPage() {
             canAct={canEditSettings}
             gateReason="criar funis"
             onClick={() => setNewPipelineOpen(true)}
-            className="border-border bg-card text-foreground hover:bg-muted"
+            className="border-border bg-card text-foreground hover:bg-accent"
           >
             <Plus className="mr-1 h-4 w-4" />
             {t('addPipeline')}
@@ -497,7 +497,7 @@ export default function PipelinesPage() {
               value={newPipelineName}
               onChange={(e) => setNewPipelineName(e.target.value)}
               placeholder={t('pipelineNamePlaceholder')}
-              className="bg-muted border-border text-foreground mt-2"
+              className="text-foreground mt-2"
               onKeyDown={(e) => {
                 if (e.key === 'Enter') handleCreatePipeline();
               }}

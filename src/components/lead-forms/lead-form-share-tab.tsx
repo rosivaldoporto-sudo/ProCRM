@@ -212,17 +212,17 @@ export function LeadFormShareTab({ slug, onSlugChange, publicUrl }: Props) {
           {preset.extra.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
               {preset.extra.map(([k, v]) => (
-                <Badge key={k} variant="outline" className="font-mono text-[10px]">
+                <Badge key={k} variant="outline" className="font-mono text-[11px]">
                   {k}={v}
                 </Badge>
               ))}
-              <span className="text-[11px] text-muted-foreground">+ IDs incluídos automaticamente</span>
+              <span className="text-xs text-muted-foreground">+ IDs incluídos automaticamente</span>
             </div>
           )}
 
           <div className="space-y-2">
             <Label>Link final do anúncio</Label>
-            <div className="rounded border border-border bg-muted p-3 font-mono text-xs break-all">
+            <div className="rounded-sm border border-border bg-muted p-3 font-mono text-xs break-all">
               {trackedUrl}
             </div>
             <div className="flex flex-wrap gap-2">
@@ -233,7 +233,7 @@ export function LeadFormShareTab({ slug, onSlugChange, publicUrl }: Props) {
                 <ExternalLink className="h-3.5 w-3.5" /> Abrir para testar
               </Button>
             </div>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Cole este link no campo URL do anúncio. Depois responda pelo link e confira a origem na aba Respostas.
             </p>
           </div>

@@ -25,7 +25,7 @@ export function InteractivePreview({
   return (
     <div
       className={cn(
-        "w-full max-w-[260px] overflow-hidden rounded-lg bg-card text-foreground shadow-sm ring-1 ring-border",
+        "w-full max-w-[260px] overflow-hidden rounded-lg bg-card text-foreground ring-1 ring-border",
         className,
       )}
     >
@@ -45,7 +45,7 @@ export function InteractivePreview({
           )}
         </p>
         {payload.footer ? (
-          <p className="mt-1 break-words text-[11px] text-muted-foreground">
+          <p className="mt-1 break-words text-xs text-muted-foreground">
             {payload.footer}
           </p>
         ) : null}

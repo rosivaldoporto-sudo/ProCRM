@@ -133,7 +133,7 @@ export function InteractiveBuilder({
             maxLength={INTERACTIVE_LIMITS.bodyMaxLength}
             onChange={(e) => setField({ body: e.target.value })}
             placeholder="O que o cliente lê acima das opções"
-            className="min-h-20 bg-muted text-foreground"
+            className="min-h-20 text-foreground"
           />
         </Field>
 
@@ -157,7 +157,7 @@ export function InteractiveBuilder({
                   ? "Desativado enquanto houver imagem no cabeçalho"
                   : undefined
               }
-              className="bg-muted text-foreground disabled:opacity-50"
+              className="text-foreground disabled:opacity-50"
             />
           </Field>
           <Field
@@ -168,7 +168,7 @@ export function InteractiveBuilder({
               value={value.footer ?? ""}
               maxLength={INTERACTIVE_LIMITS.footerMaxLength}
               onChange={(e) => setField({ footer: e.target.value })}
-              className="bg-muted text-foreground"
+              className="text-foreground"
             />
           </Field>
         </div>
@@ -176,7 +176,7 @@ export function InteractiveBuilder({
         {value.kind === "buttons" ? (
           <HeaderImageEditor value={value} onChange={onChange} />
         ) : headerMediaUrl ? (
-          <div className="rounded-md border border-amber-500/30 bg-amber-500/10 p-2.5 text-xs text-amber-200">
+          <div className="rounded-md border border-warning/30 bg-warning/10 p-2.5 text-xs text-warning-ink">
             <p>
               Mensagens de lista aceitam só cabeçalho de texto: remova a imagem para salvar ou volte para Botões de resposta para mantê-la.
             </p>
@@ -184,7 +184,7 @@ export function InteractiveBuilder({
               variant="ghost"
               size="sm"
               onClick={() => setField({ header_media_url: "" } as Partial<InteractiveMessagePayload>)}
-              className="mt-1.5 h-7 text-amber-200 hover:bg-amber-500/20 hover:text-amber-100"
+              className="mt-1.5 h-7 text-warning-ink hover:bg-warning/20 hover:text-warning-ink"
             >
               <X className="mr-1 h-3.5 w-3.5" />
               Remover imagem
@@ -209,16 +209,16 @@ export function InteractiveBuilder({
         </label>
 
         {!validation.ok && (
-          <p className="text-xs text-red-400">{validation.error}</p>
+          <p className="text-xs text-destructive">{validation.error}</p>
         )}
       </div>
 
       {showPreview && (
         <div className="flex shrink-0 flex-col gap-1.5 md:w-[280px]">
-          <span className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+          <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
             Prévia
           </span>
-          <div className="rounded-lg bg-muted/40 p-3">
+          <div className="rounded-lg bg-muted p-3">
             <InteractivePreview payload={value} />
           </div>
         </div>
@@ -302,22 +302,22 @@ function HeaderImageEditor({
         }}
       />
       {imageUrl ? (
-        <div className="rounded-md border border-border bg-muted/40 p-2">
+        <div className="rounded-md border border-border bg-muted p-2">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={imageUrl}
             alt="Prévia do cabeçalho"
-            className="max-h-40 w-full rounded object-cover"
+            className="max-h-40 w-full rounded-sm object-cover"
           />
           <div className="mt-2 flex items-center gap-2">
-            <span className="min-w-0 flex-1 truncate font-mono text-[10px] text-muted-foreground">
+            <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-muted-foreground">
               {imageUrl}
             </span>
             <Button
               variant="ghost"
               size="sm"
               onClick={handleRemove}
-              className="h-7 shrink-0 text-red-400 hover:bg-red-500/10 hover:text-red-300"
+              className="h-7 shrink-0 text-destructive hover:bg-destructive/10 hover:text-destructive"
             >
               <Trash2 className="mr-1 h-3.5 w-3.5" />
               Remover
@@ -348,11 +348,11 @@ function HeaderImageEditor({
               disabled={uploading || disabledByText}
               title={disabledByText ? "Limpe o cabeçalho de texto para adicionar uma imagem" : undefined}
               placeholder="…ou cole a URL https de uma imagem"
-              className="flex-1 bg-muted font-mono text-xs disabled:opacity-50"
+              className="flex-1 font-mono text-xs disabled:opacity-50"
             />
           </div>
           {disabledByText && (
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Limpe o cabeçalho de texto acima para anexar uma imagem: a Meta permite só um cabeçalho.
             </p>
           )}
@@ -401,14 +401,14 @@ function ButtonsEditor({
         {buttons.map((b, i) => (
           <div
             key={i}
-            className="flex items-center gap-2 rounded-md border border-border bg-muted/40 p-2"
+            className="flex items-center gap-2 rounded-md border border-border bg-muted p-2"
           >
             {advanced && (
               <Input
                 value={b.id}
                 onChange={(e) => update(i, { id: slugify(e.target.value, `btn_${i + 1}`) })}
                 placeholder="id"
-                className="w-28 bg-muted font-mono text-xs"
+                className="w-28 font-mono text-xs"
               />
             )}
             <Input
@@ -416,9 +416,9 @@ function ButtonsEditor({
               maxLength={INTERACTIVE_LIMITS.buttonTitleMaxLength}
               onChange={(e) => update(i, { title: e.target.value })}
               placeholder="Texto do botão"
-              className="flex-1 bg-muted"
+              className="flex-1"
             />
-            <span className="w-10 shrink-0 text-right text-[10px] text-muted-foreground">
+            <span className="w-10 shrink-0 text-right text-[11px] text-muted-foreground">
               {b.title.length}/{INTERACTIVE_LIMITS.buttonTitleMaxLength}
             </span>
             {buttons.length > 1 && (
@@ -426,7 +426,7 @@ function ButtonsEditor({
                 variant="ghost"
                 size="sm"
                 onClick={() => remove(i)}
-                className="text-red-400 hover:bg-red-500/10 hover:text-red-300"
+                className="text-destructive hover:bg-destructive/10 hover:text-destructive"
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </Button>
@@ -513,7 +513,7 @@ function ListEditor({
           value={value.button_label}
           maxLength={INTERACTIVE_LIMITS.buttonTitleMaxLength}
           onChange={(e) => onChange({ ...value, button_label: e.target.value })}
-          className="bg-muted text-foreground"
+          className="text-foreground"
         />
       </Field>
 
@@ -522,20 +522,20 @@ function ListEditor({
       </label>
 
       {sections.map((section, sIdx) => (
-        <div key={sIdx} className="rounded-md border border-border bg-muted/40 p-2">
+        <div key={sIdx} className="rounded-md border border-border bg-muted p-2">
           <div className="mb-2 flex items-center gap-2">
             <Input
               value={section.title ?? ""}
               onChange={(e) => updateSection(sIdx, { title: e.target.value })}
               placeholder="Título da seção (opcional)"
-              className="flex-1 bg-muted text-xs"
+              className="flex-1 text-xs"
             />
             {sections.length > 1 && (
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => removeSection(sIdx)}
-                className="text-red-400 hover:bg-red-500/10 hover:text-red-300"
+                className="text-destructive hover:bg-destructive/10 hover:text-destructive"
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </Button>
@@ -543,7 +543,7 @@ function ListEditor({
           </div>
           <div className="flex flex-col gap-2">
             {section.rows.map((row, rIdx) => (
-              <div key={rIdx} className="rounded border border-border bg-card p-2">
+              <div key={rIdx} className="rounded-sm border border-transparent bg-card p-2">
                 <div className="flex items-center gap-2">
                   {advanced && (
                     <Input
@@ -552,7 +552,7 @@ function ListEditor({
                         updateRow(sIdx, rIdx, { id: slugify(e.target.value, `row_${rIdx + 1}`) })
                       }
                       placeholder="id"
-                      className="w-24 bg-muted font-mono text-xs"
+                      className="w-24 font-mono text-xs"
                     />
                   )}
                   <Input
@@ -560,9 +560,9 @@ function ListEditor({
                     maxLength={INTERACTIVE_LIMITS.listRowTitleMaxLength}
                     onChange={(e) => updateRow(sIdx, rIdx, { title: e.target.value })}
                     placeholder="Título da linha"
-                    className="flex-1 bg-muted"
+                    className="flex-1"
                   />
-                  <span className="w-10 shrink-0 text-right text-[10px] text-muted-foreground">
+                  <span className="w-10 shrink-0 text-right text-[11px] text-muted-foreground">
                     {row.title.length}/{INTERACTIVE_LIMITS.listRowTitleMaxLength}
                   </span>
                   {totalRows > 1 && (
@@ -570,7 +570,7 @@ function ListEditor({
                       variant="ghost"
                       size="sm"
                       onClick={() => removeRow(sIdx, rIdx)}
-                      className="text-red-400 hover:bg-red-500/10 hover:text-red-300"
+                      className="text-destructive hover:bg-destructive/10 hover:text-destructive"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </Button>
@@ -581,7 +581,7 @@ function ListEditor({
                   maxLength={INTERACTIVE_LIMITS.listRowDescriptionMaxLength}
                   onChange={(e) => updateRow(sIdx, rIdx, { description: e.target.value })}
                   placeholder="Descrição (opcional)"
-                  className="mt-2 bg-muted text-xs"
+                  className="mt-2 text-xs"
                 />
               </div>
             ))}
@@ -648,7 +648,7 @@ function Field({
     <div>
       <div className="mb-1 flex items-center justify-between">
         <label className="text-xs text-muted-foreground">{label}</label>
-        {counter && <span className="text-[10px] text-muted-foreground">{counter}</span>}
+        {counter && <span className="text-[11px] text-muted-foreground">{counter}</span>}
       </div>
       {children}
     </div>

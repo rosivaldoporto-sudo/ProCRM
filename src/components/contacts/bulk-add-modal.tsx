@@ -338,7 +338,7 @@ export function BulkAddContactsModal({
               onChange={(e) => setPasteText(e.target.value)}
               placeholder={t('pastePlaceholder')}
               rows={5}
-              className="w-full rounded-lg border border-border bg-muted p-2.5 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-primary focus:ring-1 focus:ring-primary"
+              className="w-full rounded-lg border p-2.5 text-sm text-foreground outline-none placeholder:text-muted-foreground border-transparent bg-field focus-visible:ring-2 focus-visible:ring-ring"
             />
             <Button
               size="sm"
@@ -395,10 +395,10 @@ export function BulkAddContactsModal({
 
               {/* Existing contacts warning */}
               {existingContacts.length > 0 && (
-                <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4">
+                <div className="rounded-xl border border-warning/30 bg-warning/10 p-4">
                   <div className="mb-3 flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <AlertTriangle className="h-4 w-4 text-amber-400" />
+                      <AlertTriangle className="h-4 w-4 text-warning-ink" />
                       <p className="text-sm font-medium text-foreground">
                         {t('existingContactsTitle', {
                           count: existingContacts.length,
@@ -409,7 +409,7 @@ export function BulkAddContactsModal({
                       size="sm"
                       variant="outline"
                       onClick={discardAllExisting}
-                      className="border-amber-500/30 text-amber-400 hover:bg-amber-500/10 hover:text-amber-300"
+                      className="border-warning/30 text-warning-ink hover:bg-warning/10 hover:text-warning-ink"
                     >
                       {t('discardAllExisting')}
                     </Button>
@@ -421,7 +421,7 @@ export function BulkAddContactsModal({
                     {existingContacts.map((contact) => (
                       <div
                         key={contact.normalized}
-                        className="flex items-center justify-between rounded-lg border border-amber-500/20 bg-amber-500/5 px-3 py-1.5"
+                        className="flex items-center justify-between rounded-lg border border-warning/20 bg-warning/10 px-3 py-1.5"
                       >
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-sm text-foreground">
@@ -433,7 +433,7 @@ export function BulkAddContactsModal({
                         </div>
                         <button
                           onClick={() => discardExisting(contact.normalized)}
-                          className="ml-2 shrink-0 rounded p-1 text-muted-foreground hover:bg-red-500/10 hover:text-red-400"
+                          className="ml-2 shrink-0 rounded-sm p-1 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                           title={t('discardExisting')}
                         >
                           <Trash2 className="h-4 w-4" />
@@ -446,7 +446,7 @@ export function BulkAddContactsModal({
 
               {/* Checking indicator */}
               {isChecking && (
-                <div className="flex items-center gap-2 rounded-xl border border-border bg-card/50 p-3">
+                <div className="flex items-center gap-2 rounded-xl border border-transparent bg-card p-3">
                   <Loader2 className="h-4 w-4 animate-spin text-primary" />
                   <span className="text-xs text-muted-foreground">
                     {t('checkingDuplicates')}
@@ -456,9 +456,9 @@ export function BulkAddContactsModal({
 
               {/* New contacts preview */}
               {newContactsCount > 0 && (
-                <div className="rounded-xl border border-border bg-card/50 p-4">
+                <div className="rounded-xl border border-transparent bg-card p-4">
                   <div className="mb-2 flex items-center gap-2">
-                    <CheckCircle className="h-4 w-4 text-green-400" />
+                    <CheckCircle className="h-4 w-4 text-success-ink" />
                     <p className="text-sm font-medium text-foreground">
                       {t('newContactsTitle', { count: newContactsCount })}
                     </p>
@@ -475,7 +475,7 @@ export function BulkAddContactsModal({
                       .map((contact) => (
                         <div
                           key={contact.normalized}
-                          className="flex items-center rounded-lg border border-border bg-muted/50 px-3 py-1.5"
+                          className="flex items-center rounded-lg border border-border bg-muted px-3 py-1.5"
                         >
                           <div className="min-w-0 flex-1">
                             <p className="truncate text-sm text-foreground">
@@ -511,13 +511,13 @@ export function BulkAddContactsModal({
                   </div>
                 )}
                 {result.skipped > 0 && (
-                  <div className="flex items-center gap-1.5 text-sm text-amber-400">
+                  <div className="flex items-center gap-1.5 text-sm text-warning-ink">
                     <AlertTriangle className="size-4 shrink-0" />
                     {t('resultSkipped', { count: result.skipped })}
                   </div>
                 )}
                 {result.failed > 0 && (
-                  <div className="flex items-center gap-1.5 text-sm text-red-400">
+                  <div className="flex items-center gap-1.5 text-sm text-destructive">
                     <AlertTriangle className="size-4 shrink-0" />
                     {t('resultFailed', { count: result.failed })}
                   </div>
@@ -527,7 +527,7 @@ export function BulkAddContactsModal({
           )}
         </div>
 
-        <DialogFooter className="mt-0 shrink-0 gap-2 border-t border-border/80 bg-background/50 px-6 py-4 sm:justify-end">
+        <DialogFooter className="mx-0 mt-0 mb-0 shrink-0 gap-2 border-t border-border/80 bg-background/50 px-6 py-4 sm:justify-end">
           <Button
             type="button"
             variant="outline"

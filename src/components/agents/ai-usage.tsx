@@ -190,7 +190,7 @@ export function AiUsageCard() {
                           ({m.provider})
                         </span>
                       </span>
-                      <span className="flex-shrink-0 tabular-nums text-muted-foreground">
+                      <span className="flex-shrink-0 text-muted-foreground">
                         {formatCompactNumber(m.tokens)} tok · {m.calls}{' '}
                         {m.calls === 1 ? 'call' : 'calls'}
                       </span>
@@ -227,7 +227,7 @@ function Stat({
         {Icon && <Icon className="h-3 w-3" />}
         {label}
       </p>
-      <p className="mt-1 text-lg font-semibold tabular-nums text-foreground">
+      <p className="mt-1 text-lg font-semibold text-foreground">
         {value}
       </p>
     </div>

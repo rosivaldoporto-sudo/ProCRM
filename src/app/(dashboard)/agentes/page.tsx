@@ -12,7 +12,7 @@ import { canEditSettings } from '@/lib/auth/roles';
 // O gráfico puxa o recharts (110 KB gzip) e só aparece na aba Consumo.
 const AiUsageCard = dynamic(
   () => import('@/components/agents/ai-usage').then((m) => m.AiUsageCard),
-  { loading: () => <div className="h-64 animate-pulse rounded-lg bg-muted/40" /> }
+  { loading: () => <div className="h-64 animate-pulse rounded-lg bg-muted" /> }
 );
 
 type Tab = 'playground' | 'setup' | 'usage';
@@ -46,7 +46,7 @@ export default function AgentsPage() {
     <div>
       <div className="flex items-center gap-2">
         <Bot className="h-6 w-6 text-primary" />
-        <h1 className="text-2xl font-bold tracking-tight text-foreground">
+        <h1 className="page-title text-foreground">
           Agentes de IA
         </h1>
       </div>
@@ -60,7 +60,7 @@ export default function AgentsPage() {
           onValueChange={(v) => setTab(v as Tab)}
           className="mt-6"
         >
-          <TabsList>
+          <TabsList className="max-w-full overflow-x-auto">
             <TabsTrigger value="playground">
               <Sparkles className="mr-1.5 h-4 w-4" /> Testes
             </TabsTrigger>

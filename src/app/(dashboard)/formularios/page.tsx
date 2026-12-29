@@ -89,7 +89,7 @@ export default function LeadFormsPage() {
 
   if (loading) {
     return (
-      <div className="space-y-6 p-6" aria-busy="true" aria-label="Carregando formulários">
+      <div className="space-y-6" aria-busy="true" aria-label="Carregando formulários">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="space-y-2">
             <div className="h-7 w-48 animate-pulse rounded-md bg-muted" />
@@ -112,15 +112,15 @@ export default function LeadFormsPage() {
     : forms;
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold text-foreground">Formulários</h1>
+          <h1 className="page-title text-foreground">Formulários</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Formulários conversacionais estilo Typebot: personalize, qualifique, agende e otimize o Meta Ads.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <div className="relative">
             <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
@@ -141,7 +141,7 @@ export default function LeadFormsPage() {
       </header>
 
       {visible.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-border bg-card/50 px-6 py-16 text-center">
+        <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-border bg-card px-6 py-16 text-center">
           <div className="flex h-14 w-14 items-center justify-center rounded-full bg-muted">
             {forms.length === 0 ? (
               <ClipboardList className="h-6 w-6 text-muted-foreground" />
@@ -166,15 +166,15 @@ export default function LeadFormsPage() {
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {visible.map((f) => (
-            <div key={f.id} className="flex flex-col rounded-lg border border-border bg-card p-4">
+            <div key={f.id} className="flex flex-col rounded-lg border border-transparent bg-card p-4">
               <div className="flex items-start justify-between gap-2">
                 <h3 className="truncate text-sm font-semibold text-foreground">{f.name}</h3>
-                <Badge variant="outline" className={cn("shrink-0 text-[10px]", f.status === "published" ? "border-emerald-600/40 bg-emerald-500/10 text-emerald-300" : "border-border bg-muted text-muted-foreground")}>
+                <Badge variant="outline" className={cn("shrink-0 text-[11px]", f.status === "published" ? "border-success/40 bg-success/10 text-success-ink" : "border-border bg-muted text-muted-foreground")}>
                   {f.status === "published" ? "Publicado" : f.status === "archived" ? "Arquivado" : "Rascunho"}
                 </Badge>
               </div>
               <p className="mt-1 text-xs text-muted-foreground">/{f.slug}</p>
-              <div className="mt-3 flex items-center gap-3 text-[11px] text-muted-foreground">
+              <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
                 <span className="inline-flex items-center gap-1"><BarChart3 className="h-3 w-3" />{f.view_count} visualizações</span>
                 <span>{f.response_count} respostas</span>
                 <span>{f.qualified_count} qualificados</span>
@@ -189,7 +189,7 @@ export default function LeadFormsPage() {
                 <Button variant="ghost" size="sm" onClick={() => router.push(`/formularios/${f.id}`)}>
                   <Pencil className="h-3.5 w-3.5" /> Editar
                 </Button>
-                <Button variant="ghost" size="sm" onClick={() => handleDelete(f)} className="text-red-400 hover:bg-red-500/10 hover:text-red-300">
+                <Button variant="ghost" size="sm" onClick={() => handleDelete(f)} className="text-destructive hover:bg-destructive/10 hover:text-destructive">
                   <Trash2 className="h-3.5 w-3.5" /> Excluir
                 </Button>
               </div>

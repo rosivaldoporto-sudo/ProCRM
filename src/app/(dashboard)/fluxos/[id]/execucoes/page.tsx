@@ -66,7 +66,7 @@ const STATUS_META: Record<
 > = {
   active: {
     label: "Ativo",
-    classes: "border-emerald-600/40 bg-emerald-500/10 text-emerald-300",
+    classes: "border-success/40 bg-success/10 text-success-ink",
     icon: PlayCircle,
   },
   completed: {
@@ -76,12 +76,12 @@ const STATUS_META: Record<
   },
   handed_off: {
     label: "Transferido",
-    classes: "border-amber-600/40 bg-amber-500/10 text-amber-300",
+    classes: "border-warning/40 bg-warning/10 text-warning-ink",
     icon: UserPlus,
   },
   timed_out: {
     label: "Tempo esgotado",
-    classes: "border-border bg-muted/60 text-muted-foreground",
+    classes: "border-border bg-muted text-muted-foreground",
     icon: Clock,
   },
   paused_by_agent: {
@@ -91,7 +91,7 @@ const STATUS_META: Record<
   },
   failed: {
     label: "Falhou",
-    classes: "border-red-600/40 bg-red-500/10 text-red-300",
+    classes: "border-destructive/40 bg-destructive/10 text-destructive",
     icon: CircleAlert,
   },
 };
@@ -176,7 +176,7 @@ export default function FlowRunsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl p-6">
+    <div className="mx-auto max-w-4xl">
       <button
         type="button"
         onClick={() => router.push(`/fluxos/${flow.id}`)}
@@ -191,7 +191,7 @@ export default function FlowRunsPage() {
       </p>
 
       {runs.length === 0 ? (
-        <div className="mt-6 rounded-lg border border-dashed border-border bg-card/50 px-6 py-12 text-center text-sm text-muted-foreground">
+        <div className="mt-6 rounded-lg border border-dashed border-border bg-card px-6 py-12 text-center text-sm text-muted-foreground">
           {t("emptyState")}
         </div>
       ) : (
@@ -236,7 +236,7 @@ function RunCard({
       })
     : null;
   return (
-    <div className="rounded-lg border border-border bg-card">
+    <div className="rounded-lg border border-transparent bg-card">
       <button
         type="button"
         onClick={onToggle}
@@ -269,12 +269,12 @@ function RunCard({
               )}
             </Badge>
             {run.status === "active" && run.current_node_key && (
-              <code className="rounded bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">
+              <code className="rounded-sm bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground">
                 {t("atNode", { node: run.current_node_key })}
               </code>
             )}
           </div>
-          <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
+          <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
             <span>{t("started", { time: format(new Date(run.started_at), "PP p", { locale: ptBR }) })}</span>
             {run.reprompt_count > 0 && (
               <span>· {t("reprompts", { count: run.reprompt_count })}</span>
@@ -290,7 +290,7 @@ function RunCard({
               <summary className="cursor-pointer text-xs text-muted-foreground">
                 {t("capturedVars", { count: Object.keys(run.vars).length })}
               </summary>
-              <pre className="mt-2 overflow-x-auto rounded-md bg-background p-2 text-[11px] text-muted-foreground">
+              <pre className="mt-2 overflow-x-auto rounded-md bg-background p-2 text-xs text-muted-foreground">
                 {JSON.stringify(run.vars, null, 2)}
               </pre>
             </details>
@@ -311,34 +311,34 @@ function RunCard({
 }
 
 const EVENT_COLOR: Record<string, string> = {
-  started: "text-emerald-300",
+  started: "text-success-ink",
   node_entered: "text-muted-foreground",
-  message_sent: "text-sky-300",
+  message_sent: "text-info-ink",
   reply_received: "text-primary",
-  fallback_fired: "text-amber-300",
-  handoff: "text-amber-300",
+  fallback_fired: "text-warning-ink",
+  handoff: "text-warning-ink",
   timeout: "text-muted-foreground",
-  error: "text-red-300",
-  completed: "text-emerald-300",
+  error: "text-destructive",
+  completed: "text-success-ink",
 };
 
 function EventLine({ ev }: { ev: EventRow }) {
   const cls = EVENT_COLOR[ev.event_type] ?? "text-muted-foreground";
   return (
     <div className="flex items-start gap-2 rounded-md px-2 py-1 text-xs">
-      <span className="w-32 shrink-0 text-[10px] text-muted-foreground">
+      <span className="w-32 shrink-0 text-[11px] text-muted-foreground">
         {format(new Date(ev.created_at), "HH:mm:ss")}
       </span>
-      <span className={cn("w-32 shrink-0 font-mono text-[10px]", cls)}>
+      <span className={cn("w-32 shrink-0 font-mono text-[11px]", cls)}>
         {ev.event_type}
       </span>
       {ev.node_key && (
-        <code className="shrink-0 rounded bg-muted px-1 py-0.5 text-[10px] text-muted-foreground">
+        <code className="shrink-0 rounded-sm bg-muted px-1 py-0.5 text-[11px] text-muted-foreground">
           {ev.node_key}
         </code>
       )}
       {Object.keys(ev.payload).length > 0 && (
-        <span className="min-w-0 truncate text-[10px] text-muted-foreground">
+        <span className="min-w-0 truncate text-[11px] text-muted-foreground">
           {summarizePayload(ev.payload)}
         </span>
       )}

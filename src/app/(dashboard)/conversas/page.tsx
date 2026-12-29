@@ -680,29 +680,29 @@ function InboxPageInner() {
   const hasActiveConv = !!activeConversation;
 
   return (
-    <div className="-m-4 flex h-[calc(100vh-3.5rem)] flex-col overflow-hidden supports-[height:100dvh]:h-[calc(100dvh-3.5rem)] sm:-m-6">
+    <div className="-mx-4 -mt-2 -mb-6 flex h-[calc(100vh-4rem)] flex-col overflow-hidden supports-[height:100dvh]:h-[calc(100dvh-4rem)] sm:-mx-6 lg:-mx-8">
       {/* Connection status banner — in the flex column, not absolute,
           so it pushes the panels down instead of overlapping them. */}
       {whatsappConnected === false && uazapiConnected === false && (
-        <div className="flex shrink-0 items-center justify-center gap-2 border-b border-amber-500/20 bg-amber-500/10 px-4 py-2">
-          <WifiOff className="h-4 w-4 text-amber-400" />
-          <p className="text-xs text-amber-400">
+        <div className="flex shrink-0 items-center justify-center gap-2 border-b border-warning/20 bg-warning/10 px-4 py-2">
+          <WifiOff className="h-4 w-4 text-warning-ink" />
+          <p className="text-xs text-warning-ink">
             {t("noChannelConnected")}
           </p>
         </div>
       )}
       {whatsappConnected === false && uazapiConnected === true && (
-        <div className="flex shrink-0 items-center justify-center gap-2 border-b border-amber-500/20 bg-amber-500/10 px-4 py-2">
-          <WifiOff className="h-4 w-4 text-amber-400" />
-          <p className="text-xs text-amber-400">
+        <div className="flex shrink-0 items-center justify-center gap-2 border-b border-warning/20 bg-warning/10 px-4 py-2">
+          <WifiOff className="h-4 w-4 text-warning-ink" />
+          <p className="text-xs text-warning-ink">
             {t("whatsappNotConnected")}
           </p>
         </div>
       )}
       {whatsappConnected === true && uazapiConnected === false && (
-        <div className="flex shrink-0 items-center justify-center gap-2 border-b border-amber-500/20 bg-amber-500/10 px-4 py-2">
-          <WifiOff className="h-4 w-4 text-amber-400" />
-          <p className="text-xs text-amber-400">
+        <div className="flex shrink-0 items-center justify-center gap-2 border-b border-warning/20 bg-warning/10 px-4 py-2">
+          <WifiOff className="h-4 w-4 text-warning-ink" />
+          <p className="text-xs text-warning-ink">
             {t("uazapiNotConnected")}
           </p>
         </div>
@@ -721,7 +721,7 @@ function InboxPageInner() {
             thread can occupy the full width. Always visible on lg+. */}
         <div
           className={cn(
-            "flex h-full flex-1 lg:flex-none",
+            "flex h-full min-w-0 flex-1 lg:flex-none",
             hasActiveConv ? "hidden lg:flex" : "flex",
           )}
         >

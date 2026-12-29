@@ -117,7 +117,7 @@ function NumberField({
         }}
         onBlur={(event) => onChange(clampInt(Number(event.target.value), min, max))}
       />
-      {hint && <p className="text-[11px] leading-snug text-muted-foreground">{hint}</p>}
+      {hint && <p className="text-xs leading-snug text-muted-foreground">{hint}</p>}
     </div>
   );
 }
@@ -171,7 +171,7 @@ function WindowsEditor({
               <Trash2 className="h-3.5 w-3.5" />
             </Button>
             {invalid && (
-              <span className="text-[11px] text-destructive">
+              <span className="text-xs text-destructive">
                 O fim precisa ser maior que o início.
               </span>
             )}
@@ -280,13 +280,13 @@ export function ScheduleEditor({ value, onChange }: Props) {
             </div>
           )}
           {invalidWindows > 0 && (
-            <div className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-xs text-amber-700 dark:text-amber-300">
+            <div className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-xs text-warning-ink dark:text-warning-ink">
               <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               {invalidWindows} horário(s) com fim menor ou igual ao início. Corrija para não perder a regra ao salvar.
             </div>
           )}
           {value.enabled && !hasAvailability && (
-            <div className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-xs text-amber-700 dark:text-amber-300">
+            <div className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-xs text-warning-ink dark:text-warning-ink">
               <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               Nenhum horário disponível. A agenda não exibirá opções de agendamento.
             </div>
@@ -376,7 +376,7 @@ export function ScheduleEditor({ value, onChange }: Props) {
                   });
                 }}
               />
-              <p className="text-[11px] leading-snug text-muted-foreground">
+              <p className="text-xs leading-snug text-muted-foreground">
                 Deixe vazio para não limitar.
               </p>
             </div>
@@ -395,7 +395,7 @@ export function ScheduleEditor({ value, onChange }: Props) {
                   <option key={timeZone} value={timeZone} />
                 ))}
               </datalist>
-              <p className="text-[11px] leading-snug text-muted-foreground">
+              <p className="text-xs leading-snug text-muted-foreground">
                 Horários exibidos neste fuso, inclusive com horário de verão.
               </p>
             </div>
@@ -419,7 +419,7 @@ export function ScheduleEditor({ value, onChange }: Props) {
             </div>
           </div>
 
-          <div className="rounded-lg border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
+          <div className="rounded-lg border bg-muted px-3 py-2 text-xs text-muted-foreground">
             <p className="flex items-center gap-1.5 font-medium text-foreground">
               <Clock3 className="h-3.5 w-3.5" />
               {value.duration_min} min · a cada {value.slot_interval_min} min
