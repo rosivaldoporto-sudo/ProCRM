@@ -75,7 +75,7 @@ export function QuickReplyPicker({
                   <button
                     type="button"
                     onClick={() => onPick(qr)}
-                    className="flex min-h-[56px] w-full items-center gap-3 rounded-md border border-border bg-muted/40 p-3 text-left active:bg-muted hover:border-primary/50 hover:bg-muted"
+                    className="flex min-h-[56px] w-full items-center gap-3 rounded-md border border-border bg-muted p-3 text-left active:bg-muted hover:border-primary/50 hover:bg-muted"
                   >
                     {qr.kind === "interactive" ? (
                       <Zap className="mt-0.5 h-4 w-4 shrink-0 text-primary" />

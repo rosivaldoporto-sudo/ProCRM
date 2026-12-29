@@ -203,7 +203,7 @@ export function MetaAdsNamesCard() {
               status?.has_token ? '••••••••••••••••' : t('tokenPlaceholder')
             }
             autoComplete="new-password"
-            className="border-border bg-muted text-foreground placeholder:text-muted-foreground"
+            className="text-foreground placeholder:text-muted-foreground"
           />
         </div>
 
@@ -265,7 +265,7 @@ export function MetaAdsNamesCard() {
               value={adId}
               onChange={(e) => setAdId(e.target.value)}
               placeholder="120210000000000000"
-              className="border-border bg-muted text-foreground placeholder:text-muted-foreground max-w-xs font-mono"
+              className="text-foreground placeholder:text-muted-foreground max-w-xs font-mono"
             />
             <Button
               variant="outline"

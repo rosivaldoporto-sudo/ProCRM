@@ -330,7 +330,7 @@ export function Step3Personalize({
       </div>
 
       {mediaHeaderType && (
-        <div className="rounded-xl border border-border bg-card/50 p-4">
+        <div className="rounded-xl border border-transparent bg-card p-4">
           <div className="mb-3 flex items-center gap-2">
             <ImageIcon className="h-4 w-4 text-primary" />
             <p className="text-sm font-medium text-foreground">{t('personalize.headerImage')}</p>
@@ -343,7 +343,7 @@ export function Step3Personalize({
               dropzone turns into a loading state while the file uploads,
               then shows a preview with replace/remove controls. */}
           {mediaUploading ? (
-            <div className="flex w-full flex-col items-center justify-center gap-2 rounded-md border border-dashed border-border bg-muted/40 px-4 py-8">
+            <div className="flex w-full flex-col items-center justify-center gap-2 rounded-md border border-dashed border-border bg-muted px-4 py-8">
               <Loader2 className="h-6 w-6 animate-spin text-primary" />
               <span className="text-xs text-muted-foreground">
                 {t('personalize.uploadingMedia')}
@@ -398,7 +398,7 @@ export function Step3Personalize({
             <button
               type="button"
               onClick={() => mediaInputRef.current?.click()}
-              className="flex w-full flex-col items-center justify-center gap-2 rounded-md border border-dashed border-border bg-muted/40 px-4 py-8 text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
+              className="flex w-full flex-col items-center justify-center gap-2 rounded-md border border-dashed border-border bg-muted px-4 py-8 text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
             >
               {mediaHeaderType === 'image' ? (
                 <ImageIcon className="h-6 w-6" />
@@ -420,7 +420,7 @@ export function Step3Personalize({
               e.target.value = '';
             }}
           />
-          <p className="mt-1.5 text-[10px] text-muted-foreground">
+          <p className="mt-1.5 text-[11px] text-muted-foreground">
             {mediaHeaderType === 'image'
               ? t('personalize.mediaFormatsHintImage')
               : mediaHeaderType === 'video'
@@ -438,7 +438,7 @@ export function Step3Personalize({
             value={headerMediaUrl}
             onChange={(e) => onHeaderMediaUrlChange(e.target.value)}
             placeholder={t('personalize.imageUrlPlaceholder')}
-            className="border-border bg-muted text-foreground placeholder:text-muted-foreground"
+            className="text-foreground placeholder:text-muted-foreground"
           />
           <p className="mt-1.5 text-xs text-muted-foreground">
             {t('personalize.headerImageDesc')}
@@ -455,7 +455,7 @@ export function Step3Personalize({
               />
             )}
           {headerMediaError && (
-            <p className="mt-1.5 text-xs text-amber-300">
+            <p className="mt-1.5 text-xs text-warning-ink">
               {headerMediaError === 'missing'
                 ? 'É preciso informar a URL da mídia para enviar este modelo.'
                 : 'Informe uma URL http(s) válida.'}
@@ -465,7 +465,7 @@ export function Step3Personalize({
       )}
 
       {placeholders.length === 0 && !mediaHeaderType ? (
-        <div className="rounded-xl border border-border bg-card/50 p-6 text-center">
+        <div className="rounded-xl border border-transparent bg-card p-6 text-center">
           <p className="text-sm text-muted-foreground">
             {t('personalize.noPreview')}
           </p>
@@ -479,7 +479,7 @@ export function Step3Personalize({
             return (
               <div
                 key={placeholder}
-                className="rounded-xl border border-border bg-card/50 p-4"
+                className="rounded-xl border border-transparent bg-card p-4"
               >
                 <div className="mb-3 flex items-center gap-2">
                   <span className="inline-flex items-center rounded-md bg-primary/10 px-2 py-0.5 text-xs font-mono font-medium text-primary">
@@ -501,7 +501,7 @@ export function Step3Personalize({
                         })
                       }
                     >
-                      <SelectTrigger className="w-full border-border bg-muted text-foreground">
+                      <SelectTrigger className="w-full text-foreground">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent className="border-border bg-popover">
@@ -525,7 +525,7 @@ export function Step3Personalize({
                           updateVariable(key, { value: e.target.value })
                         }
                         placeholder="Digite o valor..."
-                        className="border-border bg-muted text-foreground placeholder:text-muted-foreground"
+                        className="text-foreground placeholder:text-muted-foreground"
                       />
                     ) : mapping.type === 'field' ? (
                       <Select
@@ -534,7 +534,7 @@ export function Step3Personalize({
                           updateVariable(key, { value: val || '' })
                         }
                       >
-                        <SelectTrigger className="w-full border-border bg-muted text-foreground">
+                        <SelectTrigger className="w-full text-foreground">
                           <SelectValue placeholder={t('personalize.selectContactField')} />
                         </SelectTrigger>
                         <SelectContent className="border-border bg-popover">
@@ -552,7 +552,7 @@ export function Step3Personalize({
                           updateVariable(key, { value: val || '' })
                         }
                       >
-                        <SelectTrigger className="w-full border-border bg-muted text-foreground">
+                        <SelectTrigger className="w-full text-foreground">
                           <SelectValue
                             placeholder={
                               loadingFields
@@ -582,7 +582,7 @@ export function Step3Personalize({
 
       {/* Live Preview — rendered as a WhatsApp-style bubble so the user
           sees approximately what the recipient will see. */}
-      <div className="rounded-xl border border-border bg-card/50 p-4">
+      <div className="rounded-xl border border-transparent bg-card p-4">
         <div className="mb-3 flex items-center gap-2">
           <Eye className="h-4 w-4 text-primary" />
           <p className="text-sm font-medium text-foreground">{t('personalize.preview')}</p>
@@ -591,7 +591,7 @@ export function Step3Personalize({
             <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
           )}
         </div>
-        <div className="rounded-lg bg-[#0e1a12] p-3">
+        <div className="rounded-lg bg-stage p-3">
           <div className="ml-auto max-w-[85%] rounded-lg bg-primary/30 px-3 py-2 shadow-sm">
             <p className="whitespace-pre-wrap text-sm text-primary">
               {previewText}
@@ -601,7 +601,7 @@ export function Step3Personalize({
       </div>
 
       {unmappedKeys.length > 0 && (
-        <div className="rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-300">
+        <div className="rounded-md border border-warning/30 bg-warning/10 px-3 py-2 text-xs text-warning-ink">
           Preencha todas as variáveis antes de continuar. Ainda faltam{' '}
           <span className="font-mono font-semibold">
             {unmappedKeys.join(', ')}

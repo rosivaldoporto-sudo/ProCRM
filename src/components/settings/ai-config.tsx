@@ -252,7 +252,7 @@ export function AiConfig() {
       />
 
       {!canEdit && (
-        <p className="mb-4 rounded-md border border-border bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
+        <p className="mb-4 rounded-md border border-border bg-muted px-3 py-2 text-sm text-muted-foreground">
           {t('adminOnlyConfig')}
         </p>
       )}

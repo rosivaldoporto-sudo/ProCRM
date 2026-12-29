@@ -8,12 +8,13 @@
  *
  * Adding a new theme is a two-step change:
  *   1. Append the new `html[data-theme="<id>"]` block in globals.css
- *      with every token from an existing theme (use violet as the
+ *      with every token from an existing theme (use tinta as the
  *      shape reference).
  *   2. Add an entry below. The order here drives the picker grid.
  */
 
 export const THEME_IDS = [
+  "tinta",
   "violet",
   "emerald",
   "cobalt",
@@ -23,7 +24,7 @@ export const THEME_IDS = [
 
 export type ThemeId = (typeof THEME_IDS)[number];
 
-export const DEFAULT_THEME: ThemeId = "violet";
+export const DEFAULT_THEME: ThemeId = "tinta";
 
 export const STORAGE_KEY = "wacrm.theme";
 
@@ -68,9 +69,15 @@ export interface ThemeMeta {
 
 export const THEMES: ReadonlyArray<ThemeMeta> = [
   {
+    id: "tinta",
+    name: "Tinta",
+    tagline: "O padrão: neutro, deixa a cor para o que importa.",
+    swatch: "var(--ink)",
+  },
+  {
     id: "violet",
     name: "Violeta",
-    tagline: "O padrão: confiante e levemente divertido.",
+    tagline: "Confiante e levemente divertido.",
     swatch: "oklch(0.526 0.247 293)",
   },
   {

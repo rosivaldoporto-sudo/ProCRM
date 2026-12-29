@@ -239,7 +239,7 @@ export function MetaAdsConfig() {
               value={pixelId}
               onChange={(e) => setPixelId(e.target.value)}
               placeholder="1234567890"
-              className="border-border bg-muted text-foreground placeholder:text-muted-foreground"
+              className="text-foreground placeholder:text-muted-foreground"
             />
           </div>
 
@@ -256,7 +256,7 @@ export function MetaAdsConfig() {
                   : t('accessTokenPlaceholder')
               }
               autoComplete="new-password"
-              className="border-border bg-muted text-foreground placeholder:text-muted-foreground"
+              className="text-foreground placeholder:text-muted-foreground"
             />
           </div>
 
@@ -272,7 +272,7 @@ export function MetaAdsConfig() {
               value={testEventCode}
               onChange={(e) => setTestEventCode(e.target.value)}
               placeholder={t('testEventCodePlaceholder')}
-              className="border-border bg-muted text-foreground placeholder:text-muted-foreground"
+              className="text-foreground placeholder:text-muted-foreground"
             />
           </div>
 
@@ -357,11 +357,11 @@ export function MetaAdsConfig() {
           <CardDescription>{t('trackingLinksDesc')}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="border-border bg-muted/50 rounded-lg border p-4">
+          <div className="border-border bg-muted rounded-lg border p-4">
             <p className="text-foreground mb-2 text-sm font-medium">
               {t('linkExample')}
             </p>
-            <code className="bg-muted text-muted-foreground block rounded px-3 py-2 text-xs break-all">
+            <code className="bg-muted text-muted-foreground block rounded-sm px-3 py-2 text-xs break-all">
               https://wa.me/5511999999999?utm_source=facebook&amp;utm_campaign=promo_verao&amp;utm_content=ad_01
             </code>
           </div>
@@ -369,23 +369,23 @@ export function MetaAdsConfig() {
             <p className="text-muted-foreground text-xs">{t('linkParams')}</p>
             <ul className="text-muted-foreground list-inside list-disc space-y-0.5 text-xs">
               <li>
-                <code className="bg-muted rounded px-1">utm_source</code> —{' '}
+                <code className="bg-muted rounded-sm px-1">utm_source</code> —{' '}
                 {t('paramSource')}
               </li>
               <li>
-                <code className="bg-muted rounded px-1">utm_campaign</code> —{' '}
+                <code className="bg-muted rounded-sm px-1">utm_campaign</code> —{' '}
                 {t('paramCampaign')}
               </li>
               <li>
-                <code className="bg-muted rounded px-1">utm_medium</code> —{' '}
+                <code className="bg-muted rounded-sm px-1">utm_medium</code> —{' '}
                 {t('paramMedium')}
               </li>
               <li>
-                <code className="bg-muted rounded px-1">utm_content</code> —{' '}
+                <code className="bg-muted rounded-sm px-1">utm_content</code> —{' '}
                 {t('paramContent')}
               </li>
               <li>
-                <code className="bg-muted rounded px-1">utm_term</code> —{' '}
+                <code className="bg-muted rounded-sm px-1">utm_term</code> —{' '}
                 {t('paramTerm')}
               </li>
             </ul>

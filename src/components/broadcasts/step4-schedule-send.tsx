@@ -131,12 +131,12 @@ export function Step4ScheduleSend({
           value={name}
           onChange={(e) => onNameChange(e.target.value)}
           placeholder={t('scheduleSend.broadcastNamePlaceholder')}
-          className="border-border bg-muted text-foreground placeholder:text-muted-foreground"
+          className="text-foreground placeholder:text-muted-foreground"
         />
       </div>
 
       {/* Summary Card */}
-      <div className="rounded-xl border border-border bg-card/50 p-4 space-y-3">
+      <div className="rounded-xl border border-transparent bg-card p-4 space-y-3">
         <p className="text-sm font-medium text-foreground">{t('scheduleSend.summary')}</p>
         <div className="grid grid-cols-2 gap-3 text-sm">
           <div>
@@ -169,7 +169,7 @@ export function Step4ScheduleSend({
 
       {/* Post-send tag marking — contacts whose message was dispatched
           receive these tags, e.g. "campaign_july" for later filtering. */}
-      <div className="rounded-xl border border-border bg-card/50 p-4">
+      <div className="rounded-xl border border-transparent bg-card p-4">
         <div className="mb-3 flex items-center gap-2">
           <Tags className="h-4 w-4 text-primary" />
           <p className="text-sm font-medium text-foreground">{t('scheduleSend.tagAfterSendTitle')}</p>

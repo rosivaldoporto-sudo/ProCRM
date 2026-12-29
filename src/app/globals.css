@@ -48,13 +48,38 @@
   --color-primary-hover: var(--primary-hover);
   --color-primary-soft: var(--primary-soft);
   --color-primary-soft-2: var(--primary-soft-2);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
+  /* Tons de estado. `-ink` é a versão para texto sobre superfície clara
+   * ou tingida; a versão sem sufixo é para preenchimentos e bordas. */
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-ink: var(--success-ink);
+  --color-warning: var(--warning);
+  --color-warning-ink: var(--warning-ink);
+  --color-info: var(--info);
+  --color-info-ink: var(--info-ink);
+  /* Superfícies próprias da identidade. */
+  --color-field: var(--field);
+  --color-raised: var(--raised);
+  --color-stage: var(--stage);
+  --color-bubble: var(--bubble);
+  --color-bubble-foreground: var(--bubble-foreground);
+  /* Cantos: 8 etiqueta, 12 segmento, 14 botão, 22 cartão, 26/28 painel. */
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-xl: calc(var(--radius) + 8px);
+  --radius-2xl: calc(var(--radius) + 12px);
+  --radius-3xl: calc(var(--radius) + 14px);
+  --radius-4xl: 99px;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.4;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.4;
+  --shadow-sm: 0 1px 2px #0000001f, 0 4px 14px #00000012;
+  --shadow-md: 0 8px 24px #0000001f;
+  --shadow-lg: 0 12px 34px #0f14112e;
+  --shadow-xl: 0 14px 40px #0004;
+  --ease-out: cubic-bezier(0.22, 0.9, 0.3, 1);
 }
 
 /* ============================================================
@@ -62,7 +87,7 @@
  *
  *   1. MODE   (light / dark)  → neutral surfaces. Selected with
  *      `document.documentElement.dataset.mode`. Defaults to dark.
- *   2. ACCENT (violet / …)    → the primary color only. Selected
+ *   2. ACCENT (tinta / …)     → the primary color only. Selected
  *      with `document.documentElement.dataset.theme`.
  *
  * The two compose: any accent works in either mode. Neutral
@@ -72,7 +97,7 @@
  * --sidebar-ring) live in the ACCENT blocks. They set disjoint
  * variables, so cascade order between them doesn't matter.
  *
- * `:root` carries the dark-mode + violet defaults so a visitor
+ * `:root` carries the dark-mode + tinta defaults so a visitor
  * renders correctly before JS runs; the boot script in
  * layout.tsx replays the saved mode + accent before first paint.
  *
@@ -80,8 +105,9 @@
  * hovered primary buttons and tinted-primary surfaces (sidebar
  * active pill, validation badges).
  *
- * Token shapes come straight from the design handoff at
- * project/Color Themes.html — change one, change the other.
+ * Identidade: papel e grafite, com a tinta como ação principal. As
+ * superfícies são lisas, sem borda; a hierarquia vem do tom. Verde,
+ * coral e índigo são os únicos acentos (ver os tons de estado).
  * ============================================================ */
 
 /* ---- MODE: neutral surfaces ---- */
@@ -89,69 +115,140 @@
 :root,
 html[data-mode="dark"] {
   color-scheme: dark;
-  --background: oklch(0.13 0.01 260);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.18 0.01 260);
-  --card-2: oklch(0.205 0.01 260);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.18 0.01 260);
-  --popover-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.22 0.01 260);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.22 0.01 260);
-  --muted-foreground: oklch(0.65 0.01 260);
-  --accent: oklch(0.22 0.01 260);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.28 0.01 260);
-  --input: oklch(0.28 0.01 260);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.16 0.01 260);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.22 0.01 260);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(0.28 0.01 260);
+  --background: #0e100f;
+  --foreground: #f0f2ef;
+  --card: #181b19;
+  --card-2: #232724;
+  --card-foreground: #f0f2ef;
+  --popover: #1c201d;
+  --popover-foreground: #f0f2ef;
+  --secondary: #232724;
+  --secondary-foreground: #f0f2ef;
+  --muted: #181b19;
+  --muted-foreground: #a3aaa5;
+  --accent: #232724;
+  --accent-foreground: #f0f2ef;
+  --destructive: #f0626a;
+  --destructive-foreground: #2b0305;
+  --border: #272b28;
+  --input: #272b28;
+  --ink: #f0f2ef;
+  --ink-foreground: #0e100f;
+  --success: #22a57c;
+  --success-ink: #4cc49c;
+  --warning: #e2724f;
+  --warning-ink: #f39a7c;
+  --info: #7288ee;
+  --info-ink: #8fa2f7;
+  --field: #181b19;
+  --raised: #2e332f;
+  --stage: #0c0e0d;
+  --bubble: #153a2e;
+  --bubble-foreground: #f0f2ef;
+  --card-nested: #232724;
+  --muted-nested: #232724;
+  --muted-deep: #303631;
+  --chart-2: #e2724f;
+  --chart-3: #7288ee;
+  --chart-4: #a3aaa5;
+  --chart-5: #5a605c;
+  --radius: 14px;
+  --sidebar: #0e100f;
+  --sidebar-foreground: #f0f2ef;
+  --sidebar-accent: #181b19;
+  --sidebar-accent-foreground: #f0f2ef;
+  --sidebar-border: #272b28;
 }
 
-html[data-mode="light"] {
+/* `.sempre-claro`: superfícies que não seguem o modo do painel (o
+   formulário público, também na prévia dentro do editor). */
+html[data-mode="light"],
+.sempre-claro {
   /* Controles nativos (barras de rolagem, seletores de data, autofill)
      acompanham o modo em vez de ficarem escuros num app claro. */
   color-scheme: light;
-  --background: oklch(0.99 0.002 260);
-  --foreground: oklch(0.21 0.01 260);
-  --card: oklch(1 0 0);
-  --card-2: oklch(0.985 0.002 260);
-  --card-foreground: oklch(0.21 0.01 260);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.21 0.01 260);
-  --secondary: oklch(0.967 0.003 260);
-  --secondary-foreground: oklch(0.25 0.01 260);
-  --muted: oklch(0.967 0.003 260);
-  --muted-foreground: oklch(0.52 0.015 260);
-  --accent: oklch(0.96 0.004 260);
-  --accent-foreground: oklch(0.25 0.01 260);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0.004 260);
-  --input: oklch(0.922 0.004 260);
-  --chart-2: oklch(0.6 0.1 260);
-  --chart-3: oklch(0.7 0.06 260);
-  --chart-4: oklch(0.8 0.04 260);
-  --chart-5: oklch(0.87 0.03 260);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0.002 260);
-  --sidebar-foreground: oklch(0.21 0.01 260);
-  --sidebar-accent: oklch(0.96 0.004 260);
-  --sidebar-accent-foreground: oklch(0.25 0.01 260);
-  --sidebar-border: oklch(0.922 0.004 260);
+  --background: #ffffff;
+  --foreground: #111412;
+  --card: #f4f5f3;
+  --card-2: #e9ebe7;
+  --card-foreground: #111412;
+  --popover: #ffffff;
+  --popover-foreground: #111412;
+  --secondary: #e9ebe7;
+  --secondary-foreground: #111412;
+  --muted: #f4f5f3;
+  --muted-foreground: #5a605c;
+  --accent: #e9ebe7;
+  --accent-foreground: #111412;
+  --destructive: #cd2030;
+  --destructive-foreground: #ffffff;
+  --border: #e4e7e2;
+  --input: #e4e7e2;
+  --ink: #111412;
+  --ink-foreground: #ffffff;
+  --success: #04795a;
+  --success-ink: #046b50;
+  --warning: #ea6c3e;
+  --warning-ink: #b0441b;
+  --info: #4a5fe0;
+  --info-ink: #4a5fe0;
+  --field: #f4f5f3;
+  --raised: #ffffff;
+  --stage: #edf1ec;
+  --bubble: #d5e8df;
+  --bubble-foreground: #111412;
+  --card-nested: #ffffff;
+  --muted-nested: #e9ebe7;
+  --muted-deep: #f4f5f3;
+  --chart-2: #ea6c3e;
+  --chart-3: #4a5fe0;
+  --chart-4: #5a605c;
+  --chart-5: #a3aaa5;
+  --radius: 14px;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #111412;
+  --sidebar-accent: #f4f5f3;
+  --sidebar-accent-foreground: #111412;
+  --sidebar-border: #e4e7e2;
+}
+
+/* Superfície dentro de superfície: um cartão, campo ou etiqueta dentro de
+   um cartão troca de tom em vez de ganhar borda. */
+:is(.bg-card, [data-slot="card"]) > * {
+  --card: var(--card-nested);
+  --field: var(--card-nested);
+  --muted: var(--muted-nested);
+}
+/* Palco: a abertura do painel e as telas de acesso. O cartão fica branco
+   sobre o fundo esverdeado e o que está dentro dele volta ao tom liso. */
+.bg-stage > * {
+  --card: var(--card-nested);
+  --field: var(--card-nested);
+  --muted: var(--muted-nested);
+}
+.bg-stage :is(.bg-card, [data-slot="card"]) > *,
+:is(.bg-card, [data-slot="card"]) :is(.bg-card, [data-slot="card"]) > * {
+  --card: var(--muted-deep);
+  --field: var(--muted-deep);
+  --muted: var(--muted-deep);
 }
 
 /* ---- ACCENT: primary color ---- */
 
 :root,
+html[data-theme="tinta"] {
+  --primary: var(--ink);
+  --primary-foreground: var(--ink-foreground);
+  --primary-hover: color-mix(in oklab, var(--ink) 86%, var(--background));
+  --primary-soft: color-mix(in oklab, var(--ink) 8%, transparent);
+  --primary-soft-2: color-mix(in oklab, var(--ink) 16%, transparent);
+  --ring: var(--info);
+  --chart-1: var(--success);
+  --sidebar-primary: var(--ink);
+  --sidebar-primary-foreground: var(--ink-foreground);
+  --sidebar-ring: var(--info);
+}
+
 html[data-theme="violet"] {
   --primary: oklch(0.526 0.247 293);
   --primary-foreground: oklch(0.985 0 0);
@@ -231,6 +328,11 @@ html[data-theme="rose"] {
     overscroll-behavior-y: none;
     text-rendering: optimizeLegibility;
   }
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.015em;
+  }
   /* Barras de rolagem finas e na cor do tema, em vez da barra larga e
      cinza do sistema (bem visível no Windows). */
   * {
@@ -294,5 +396,33 @@ html[data-theme="rose"] {
   scrollbar-width: none;
   &::-webkit-scrollbar {
     display: none;
+  }
+}
+
+/* Título de página e cifra em destaque: a mesma fonte, mais larga e com
+   as letras mais juntas. */
+@utility page-title {
+  font-size: clamp(1.5625rem, 5vw, 1.875rem);
+  font-weight: 600;
+  font-stretch: 108%;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+}
+@utility figure {
+  font-size: 2rem;
+  font-weight: 550;
+  font-stretch: 108%;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+
+@utility animate-sobe {
+  /* Sem `both`: transform retido prenderia os filhos `fixed`. */
+  animation: sobe 0.5s cubic-bezier(0.22, 0.9, 0.3, 1) backwards;
+}
+@keyframes sobe {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
   }
 }

@@ -186,7 +186,7 @@ export function CustomFieldsPanel() {
             }
           }}
           placeholder={t('fieldName')}
-          className="bg-muted text-foreground"
+          className="text-foreground"
         />
         <Button
           onClick={handleCreate}
@@ -267,7 +267,7 @@ function FieldRow({
           if (e.key === 'Enter') e.currentTarget.blur();
         }}
         aria-label={t('renameAria', { name: field.field_name })}
-        className="focus:border-primary h-8 border-transparent bg-transparent text-foreground hover:border-border"
+        className="h-8 text-foreground hover:border-border"
       />
       <Button
         variant="ghost"
@@ -275,7 +275,7 @@ function FieldRow({
         disabled={busy}
         onClick={() => onDelete(field)}
         title={t('deleteTitle')}
-        className="shrink-0 text-muted-foreground hover:text-red-400"
+        className="shrink-0 text-muted-foreground hover:text-destructive"
       >
         {busy ? (
           <Loader2 className="size-4 animate-spin" />

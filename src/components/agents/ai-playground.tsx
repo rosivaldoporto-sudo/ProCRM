@@ -80,7 +80,7 @@ export function AiPlayground({ onGoToSetup }: { onGoToSetup?: () => void }) {
   };
 
   return (
-    <div className="flex h-[60vh] min-h-[420px] flex-col rounded-xl border border-border bg-card">
+    <div className="flex h-[60vh] min-h-[420px] flex-col rounded-xl border border-transparent bg-card">
       {/* Header */}
       <div className="flex items-center justify-between border-b border-border px-4 py-3">
         <div className="flex items-center gap-2">
@@ -146,7 +146,7 @@ export function AiPlayground({ onGoToSetup }: { onGoToSetup?: () => void }) {
               {t.role === 'assistant' && t.handoff && (
                 <p
                   className={cn(
-                    'flex items-center gap-1 text-xs text-amber-500',
+                    'flex items-center gap-1 text-xs text-warning-ink',
                     t.content && 'mt-1.5 border-t border-border/50 pt-1.5',
                   )}
                 >
@@ -177,7 +177,7 @@ export function AiPlayground({ onGoToSetup }: { onGoToSetup?: () => void }) {
           onKeyDown={handleKeyDown}
           placeholder="Digite uma mensagem de cliente…"
           rows={1}
-          className="flex-1 resize-none rounded-xl border border-border bg-muted px-4 py-2.5 text-sm text-foreground placeholder-muted-foreground outline-none focus:border-primary/50"
+          className="flex-1 resize-none rounded-xl border px-4 py-2.5 text-sm text-foreground placeholder-muted-foreground outline-none border-transparent bg-field focus-visible:ring-2 focus-visible:ring-ring"
         />
         <Button
           size="sm"

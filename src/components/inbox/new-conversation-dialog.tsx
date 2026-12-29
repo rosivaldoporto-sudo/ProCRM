@@ -180,7 +180,7 @@ export function NewConversationDialog({
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="+5511999999999"
-                className="border-border bg-muted pl-9 text-foreground placeholder:text-muted-foreground"
+                className="pl-9 text-foreground placeholder:text-muted-foreground"
               />
             </div>
             <Label className="text-foreground">{t('nameLabel')}</Label>
@@ -190,7 +190,7 @@ export function NewConversationDialog({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder={t('namePlaceholder')}
-                className="border-border bg-muted pl-9 text-foreground placeholder:text-muted-foreground"
+                className="pl-9 text-foreground placeholder:text-muted-foreground"
               />
             </div>
           </div>
@@ -219,7 +219,7 @@ export function NewConversationDialog({
                     >
                       <div className="flex items-center justify-between">
                         <span className="font-medium truncate">{template.name}</span>
-                        <Badge variant="outline" className="shrink-0 ml-2 text-[10px] border-border text-muted-foreground">
+                        <Badge variant="outline" className="shrink-0 ml-2 text-[11px] border-border text-muted-foreground">
                           {template.language}
                         </Badge>
                       </div>
@@ -234,7 +234,7 @@ export function NewConversationDialog({
           )}
 
           {channelSource === 'whatsapp' && selectedTemplate && getBodyVars(selectedTemplate).length > 0 && (
-            <div className="space-y-3 rounded-xl border border-border bg-card/50 p-4">
+            <div className="space-y-3 rounded-xl border border-transparent bg-card p-4">
               <p className="text-sm font-medium text-foreground">{t('fillVariables')}</p>
               {selectedTemplate.header_type === 'text' && selectedTemplate.header_content && (
                 <div className="space-y-1">
@@ -247,7 +247,7 @@ export function NewConversationDialog({
                       setParams(next);
                     }}
                     placeholder={t('variablePlaceholder')}
-                    className="border-border bg-muted text-foreground placeholder:text-muted-foreground"
+                    className="text-foreground placeholder:text-muted-foreground"
                   />
                 </div>
               )}
@@ -266,7 +266,7 @@ export function NewConversationDialog({
                         setParams(next);
                       }}
                       placeholder={t('variablePlaceholder')}
-                      className="border-border bg-muted text-foreground placeholder:text-muted-foreground"
+                      className="text-foreground placeholder:text-muted-foreground"
                     />
                   </div>
                 );

@@ -178,7 +178,7 @@ export function MetaAdsTestCard({ pixelId, testEventCode, hasToken }: Props) {
         </div>
 
         {!canTest && (
-          <p className="text-xs text-amber-400">
+          <p className="text-xs text-warning-ink">
             Salve o Pixel ID e o token acima antes de enviar o teste.
           </p>
         )}
@@ -194,15 +194,15 @@ export function MetaAdsTestCard({ pixelId, testEventCode, hasToken }: Props) {
 
         {result && (
           <div
-            className={`rounded border p-3 text-sm ${
+            className={`rounded-sm border p-3 text-sm ${
               result.success
-                ? 'border-emerald-500/30 bg-emerald-500/10'
-                : 'border-red-500/30 bg-red-500/10'
+                ? 'border-success/30 bg-success/10'
+                : 'border-destructive/30 bg-destructive/10'
             }`}
           >
             {result.success ? (
               <div className="space-y-1">
-                <p className="flex items-center gap-2 font-medium text-emerald-400">
+                <p className="flex items-center gap-2 font-medium text-success-ink">
                   <CheckCircle2 className="h-4 w-4" />
                   Evento {result.event_name} recebido pela Meta
                   {result.test_mode ? ' (modo teste)' : ' (modo produção)'}
@@ -220,7 +220,7 @@ export function MetaAdsTestCard({ pixelId, testEventCode, hasToken }: Props) {
                 </p>
               </div>
             ) : (
-              <p className="flex items-start gap-2 text-red-300">
+              <p className="flex items-start gap-2 text-destructive">
                 <XCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{result.error ?? 'Falha no envio'}</span>
               </p>

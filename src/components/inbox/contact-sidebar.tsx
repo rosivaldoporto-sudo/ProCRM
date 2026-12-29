@@ -382,7 +382,7 @@ export function ContactSidebar({ contact, className }: ContactSidebarProps) {
 
   if (!contact) {
     return (
-      <div className={cn("flex h-full w-70 items-center justify-center border-l border-border bg-card", className)}>
+      <div className={cn("flex h-full w-70 items-center justify-center border-l border-border bg-background", className)}>
         <p className="text-sm text-muted-foreground">{tThread("selectConversation")}</p>
       </div>
     );
@@ -392,7 +392,7 @@ export function ContactSidebar({ contact, className }: ContactSidebarProps) {
   const initials = displayName.charAt(0).toUpperCase();
 
   return (
-    <div className={cn("flex h-full w-70 flex-col border-l border-border bg-card", className)}>
+    <div className={cn("flex h-full w-70 flex-col border-l border-border bg-background", className)}>
       <ScrollArea className="flex-1">
         <div className="p-4">
           {/* Contact Info */}
@@ -452,7 +452,7 @@ export function ContactSidebar({ contact, className }: ContactSidebarProps) {
               {tags.map((tag) => (
                 <span
                   key={tag.id}
-                  className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium"
+                  className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium"
                   style={{
                     backgroundColor: `${tag.color}20`,
                     color: tag.color,
@@ -548,7 +548,7 @@ export function ContactSidebar({ contact, className }: ContactSidebarProps) {
                   </p>
                 )}
                 {(contact.ad_id || contact.campaign_id) && (
-                  <p className="mt-1 truncate font-mono text-[10px] text-muted-foreground/70">
+                  <p className="mt-1 truncate font-mono text-[11px] text-muted-foreground/70">
                     {[
                       contact.ad_id && `${tSidebar("adId")} ${contact.ad_id}`,
                       contact.campaign_id &&
@@ -560,7 +560,7 @@ export function ContactSidebar({ contact, className }: ContactSidebarProps) {
                 )}
                 {contact.ctwa_clid && (
                   <p
-                    className="mt-0.5 truncate font-mono text-[10px] text-muted-foreground/70"
+                    className="mt-0.5 truncate font-mono text-[11px] text-muted-foreground/70"
                     title={contact.ctwa_clid}
                   >
                     {tSidebar("clickId")}: {contact.ctwa_clid}
@@ -585,7 +585,7 @@ export function ContactSidebar({ contact, className }: ContactSidebarProps) {
                 variant="ghost"
                 onClick={handleAddDeal}
                 disabled={addingDeal}
-                className="h-6 gap-1 px-2 text-[11px] text-muted-foreground hover:bg-muted hover:text-foreground"
+                className="h-6 gap-1 px-2 text-xs text-muted-foreground hover:bg-muted hover:text-foreground"
                 title={tSidebar("addToPipeline")}
               >
                 {addingDeal ? (
@@ -616,7 +616,7 @@ export function ContactSidebar({ contact, className }: ContactSidebarProps) {
                         value={deal.stage_id}
                         onChange={(e) => handleMoveDeal(deal, e.target.value)}
                         disabled={movingDealId === deal.id}
-                        className="h-6 max-w-[130px] truncate rounded-full border-none bg-transparent px-1.5 text-[10px] font-medium text-muted-foreground outline-none focus:ring-1 focus:ring-primary disabled:opacity-50"
+                        className="h-6 max-w-[130px] truncate rounded-full border-none bg-transparent px-1.5 text-[11px] font-medium text-muted-foreground outline-none focus:ring-1 focus:ring-primary disabled:opacity-50"
                         style={{
                           color: (stagesByPipeline[deal.pipeline_id] ?? []).find(
                             (s) => s.id === deal.stage_id,
@@ -653,7 +653,7 @@ export function ContactSidebar({ contact, className }: ContactSidebarProps) {
                   onChange={(e) => setNewNote(e.target.value)}
                   placeholder={tSidebar("addNotePlaceholder")}
                   rows={2}
-                  className="flex-1 resize-none rounded-lg border border-border bg-muted px-3 py-2 text-xs text-foreground placeholder-muted-foreground outline-none focus:border-primary/50"
+                  className="flex-1 resize-none rounded-lg border px-3 py-2 text-xs text-foreground placeholder-muted-foreground outline-none border-transparent bg-field focus-visible:ring-2 focus-visible:ring-ring"
                 />
                 <Button
                   size="sm"
@@ -674,7 +674,7 @@ export function ContactSidebar({ contact, className }: ContactSidebarProps) {
                     <p className="whitespace-pre-wrap text-xs text-muted-foreground">
                       {note.note_text}
                     </p>
-                    <p className="mt-1 text-[10px] text-muted-foreground">
+                    <p className="mt-1 text-[11px] text-muted-foreground">
                       {format(new Date(note.created_at), "d 'de' MMM 'de' yyyy HH:mm", { locale: ptBR })}
                     </p>
                   </div>

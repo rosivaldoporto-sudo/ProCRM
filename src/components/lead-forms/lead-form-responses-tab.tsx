@@ -49,13 +49,13 @@ interface Enriched extends ResponseRow {
 }
 
 const SOURCE_DOT: Record<string, string> = {
-  meta: "bg-sky-400",
-  google: "bg-red-400",
-  tiktok: "bg-zinc-100",
-  bing: "bg-emerald-400",
-  linkedin: "bg-blue-500",
-  whatsapp: "bg-green-400",
-  referral: "bg-violet-400",
+  meta: "bg-info",
+  google: "bg-destructive",
+  tiktok: "bg-foreground",
+  bing: "bg-success",
+  linkedin: "bg-info",
+  whatsapp: "bg-success",
+  referral: "bg-info",
   direct: "bg-stone-400",
 };
 
@@ -167,7 +167,7 @@ export function LeadFormResponsesTab({ responses, bookings }: Props) {
               <Badge
                 variant="outline"
                 className={cn(
-                  "cursor-pointer text-[11px]",
+                  "cursor-pointer text-xs",
                   campaignFilter === name && "border-primary/60 bg-primary/10"
                 )}
               >
@@ -254,21 +254,21 @@ export function LeadFormResponsesTab({ responses, bookings }: Props) {
                         {String(row.respondent_name ?? "Anônimo")}
                       </strong>
                       {row.status === "started" ? (
-                        <Badge variant="outline" className="border-amber-600/40 bg-amber-500/10 text-[10px] text-amber-300">
+                        <Badge variant="outline" className="border-warning/40 bg-warning/10 text-[11px] text-warning-ink">
                           Em preenchimento
                         </Badge>
                       ) : (
-                        <Badge variant="outline" className="text-[10px]">
+                        <Badge variant="outline" className="text-[11px]">
                           {row.is_qualified ? `Qualificado · ${row.score}` : `Pontuação ${row.score}`}
                         </Badge>
                       )}
                       {row.booked && (
-                        <Badge variant="outline" className="border-emerald-600/40 bg-emerald-500/10 text-[10px] text-emerald-300">
+                        <Badge variant="outline" className="border-success/40 bg-success/10 text-[11px] text-success-ink">
                           <CalendarCheck className="mr-1 h-3 w-3" /> Agendou
                         </Badge>
                       )}
                     </div>
-                    <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground">
+                    <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
                       <span className="inline-flex items-center gap-1">
                         <span className={cn("h-1.5 w-1.5 rounded-full", SOURCE_DOT[row.attribution.source] ?? "bg-stone-400")} />
                         {row.attribution.sourceLabel}
@@ -285,7 +285,7 @@ export function LeadFormResponsesTab({ responses, bookings }: Props) {
                 {open && (
                   <div className="space-y-2 border-t border-border p-3">
                     {(row.attribution.campaign || row.attribution.ad || row.attribution.placement) && (
-                      <dl className="grid grid-cols-1 gap-1 rounded bg-muted p-2 text-[11px] sm:grid-cols-2">
+                      <dl className="grid grid-cols-1 gap-1 rounded-sm bg-muted p-2 text-xs sm:grid-cols-2">
                         {row.attribution.campaign && (
                           <div className="flex justify-between gap-2">
                             <dt className="text-muted-foreground">Campanha</dt>
@@ -312,7 +312,7 @@ export function LeadFormResponsesTab({ responses, bookings }: Props) {
                         )}
                       </dl>
                     )}
-                    <pre className="max-h-48 overflow-auto rounded bg-muted p-2 text-[11px]">
+                    <pre className="max-h-48 overflow-auto rounded-sm bg-muted p-2 text-xs">
                       {JSON.stringify(row.answers, null, 2)}
                     </pre>
                   </div>

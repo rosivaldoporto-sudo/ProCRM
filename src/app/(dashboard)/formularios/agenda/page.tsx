@@ -57,23 +57,23 @@ interface FormOption {
 const STATUS_META: Record<BookingStatus, { label: string; className: string; dot: string }> = {
   scheduled: {
     label: "Agendado",
-    className: "border-sky-600/40 bg-sky-500/10 text-sky-300",
-    dot: "bg-sky-400",
+    className: "border-info/40 bg-info/10 text-info-ink",
+    dot: "bg-info",
   },
   completed: {
     label: "Concluído",
-    className: "border-emerald-600/40 bg-emerald-500/10 text-emerald-300",
-    dot: "bg-emerald-400",
+    className: "border-success/40 bg-success/10 text-success-ink",
+    dot: "bg-success",
   },
   cancelled: {
     label: "Cancelado",
-    className: "border-red-600/40 bg-red-500/10 text-red-300",
-    dot: "bg-red-400",
+    className: "border-destructive/40 bg-destructive/10 text-destructive",
+    dot: "bg-destructive",
   },
   no_show: {
     label: "Faltou",
-    className: "border-amber-600/40 bg-amber-500/10 text-amber-300",
-    dot: "bg-amber-400",
+    className: "border-warning/40 bg-warning/10 text-warning-ink",
+    dot: "bg-warning",
   },
 };
 
@@ -242,13 +242,13 @@ export default function FormsAgendaPage() {
   const todayKey = dayKeyLocal(today);
 
   return (
-    <div className="space-y-5 p-6">
+    <div className="space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <Button variant="ghost" size="sm" onClick={() => router.push("/formularios")} className="mb-2 -ml-2 text-muted-foreground">
             <ArrowLeft className="h-3.5 w-3.5" /> Formulários
           </Button>
-          <h1 className="flex items-center gap-2 text-2xl font-semibold text-foreground">
+          <h1 className="flex items-center gap-2 page-title text-foreground">
             <CalendarDays className="h-6 w-6" /> Agenda
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -259,7 +259,7 @@ export default function FormsAgendaPage() {
           <Badge variant="outline" className="text-xs">
             {monthTotal} neste período
           </Badge>
-          <Badge variant="outline" className="border-sky-600/40 bg-sky-500/10 text-xs text-sky-300">
+          <Badge variant="outline" className="border-info/40 bg-info/10 text-xs text-info-ink">
             {upcomingTotal} futuros
           </Badge>
         </div>
@@ -309,7 +309,7 @@ export default function FormsAgendaPage() {
 
       <div className="grid gap-4 xl:grid-cols-[1fr_340px]">
         {/* Calendário */}
-        <div className="rounded-lg border border-border bg-card p-4">
+        <div className="rounded-lg border border-transparent bg-card p-4">
           <div className="mb-3 flex items-center justify-between">
             <p className="text-base font-semibold text-foreground">{monthLabel}</p>
             <div className="flex items-center gap-1">
@@ -328,7 +328,7 @@ export default function FormsAgendaPage() {
           ) : (
             <div className="grid grid-cols-7 gap-1">
               {["D", "S", "T", "Q", "Q", "S", "S"].map((w, i) => (
-                <div key={i} className="pb-1 text-center text-[11px] font-medium text-muted-foreground uppercase">
+                <div key={i} className="pb-1 text-center text-xs font-medium text-muted-foreground uppercase">
                   {w}
                 </div>
               ))}
@@ -360,7 +360,7 @@ export default function FormsAgendaPage() {
                       {list.slice(0, 3).map((b) => (
                         <div
                           key={b.id}
-                          className="flex items-center gap-1 truncate rounded px-1 py-0.5 text-[10px]"
+                          className="flex items-center gap-1 truncate rounded-sm px-1 py-0.5 text-[11px]"
                           style={{ background: "color-mix(in srgb, var(--primary) 12%, transparent)" }}
                         >
                           <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", STATUS_META[b.status].dot)} />
@@ -370,7 +370,7 @@ export default function FormsAgendaPage() {
                         </div>
                       ))}
                       {list.length > 3 && (
-                        <p className="px-1 text-[10px] text-muted-foreground">+{list.length - 3}</p>
+                        <p className="px-1 text-[11px] text-muted-foreground">+{list.length - 3}</p>
                       )}
                     </div>
                     {list.length > 0 && (
@@ -388,7 +388,7 @@ export default function FormsAgendaPage() {
         </div>
 
         {/* Dia selecionado */}
-        <div className="rounded-lg border border-border bg-card p-4">
+        <div className="rounded-lg border border-transparent bg-card p-4">
           <p className="text-sm font-semibold text-foreground">{fmtDayLong(selectedDay)}</p>
           <p className="text-xs text-muted-foreground">
             {selectedBookings.length === 0
@@ -405,14 +405,14 @@ export default function FormsAgendaPage() {
               <button
                 key={b.id}
                 onClick={() => setDetail(b)}
-                className="w-full rounded-md border border-border bg-muted/40 p-3 text-left transition-colors hover:border-primary/40"
+                className="w-full rounded-md border border-border bg-muted p-3 text-left transition-colors hover:border-primary/40"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-foreground">
                     <Clock className="h-3.5 w-3.5 text-primary" />
                     {fmtTime(b.starts_at)}
                   </span>
-                  <Badge variant="outline" className={cn("text-[10px]", STATUS_META[b.status].className)}>
+                  <Badge variant="outline" className={cn("text-[11px]", STATUS_META[b.status].className)}>
                     {STATUS_META[b.status].label}
                   </Badge>
                 </div>
@@ -446,7 +446,7 @@ export default function FormsAgendaPage() {
                   })}{" "}
                   · {fmtTime(detail.starts_at)} às {fmtTime(detail.ends_at)}
                 </span>
-                <Badge variant="outline" className={cn("text-[10px]", STATUS_META[detail.status].className)}>
+                <Badge variant="outline" className={cn("text-[11px]", STATUS_META[detail.status].className)}>
                   {STATUS_META[detail.status].label}
                 </Badge>
               </div>

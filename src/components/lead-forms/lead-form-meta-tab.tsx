@@ -253,17 +253,17 @@ export function LeadFormMetaTab({ formId, responses, meta, onChange, onSaveForm,
         </CardHeader>
         <CardContent className="space-y-2 text-sm">
           <p className="flex items-center gap-2">
-            {effectivePixel !== "Não configurado" ? <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" /> : <XCircle className="h-4 w-4 shrink-0 text-red-500" />}
+            {effectivePixel !== "Não configurado" ? <CheckCircle2 className="h-4 w-4 shrink-0 text-success-ink" /> : <XCircle className="h-4 w-4 shrink-0 text-destructive" />}
             Pixel do navegador: {effectivePixel}
           </p>
           <p className="flex items-center gap-2">
-            {delivery.length === 0 || delivered > 0 ? <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" /> : <XCircle className="h-4 w-4 shrink-0 text-red-500" />}
+            {delivery.length === 0 || delivered > 0 ? <CheckCircle2 className="h-4 w-4 shrink-0 text-success-ink" /> : <XCircle className="h-4 w-4 shrink-0 text-destructive" />}
             {delivery.length === 0
               ? "Conversions API: aguardando a primeira resposta concluída"
               : `Conversions API: ${delivered} de ${delivery.length} leads recentes aceitos pela Meta`}
           </p>
           {lastError && (
-            <p className="rounded border border-red-500/30 bg-red-500/10 p-2 text-xs break-words">
+            <p className="rounded-sm border border-destructive/30 bg-destructive/10 p-2 text-xs break-words">
               Último erro da Meta: {lastError}
             </p>
           )}
@@ -304,8 +304,8 @@ export function LeadFormMetaTab({ formId, responses, meta, onChange, onSaveForm,
               Meta Ads.
             </p>
           ) : loadError ? (
-            <div className="rounded border border-red-500/30 bg-red-500/10 p-3 text-sm">
-              <p className="flex items-start gap-2 text-red-300">
+            <div className="rounded-sm border border-destructive/30 bg-destructive/10 p-3 text-sm">
+              <p className="flex items-start gap-2 text-destructive">
                 <XCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>
                   Falha ao carregar config Meta: {loadError}. Verifique se as
@@ -343,7 +343,7 @@ export function LeadFormMetaTab({ formId, responses, meta, onChange, onSaveForm,
                 <Label>
                   Token de acesso{" "}
                   {hasToken && (
-                    <span className="text-emerald-400">
+                    <span className="text-success-ink">
                       (salvo. Preencha só para trocar)
                     </span>
                   )}
@@ -391,7 +391,7 @@ export function LeadFormMetaTab({ formId, responses, meta, onChange, onSaveForm,
             {EVENT_TOGGLES.map(([key, label, hint]) => (
               <label
                 key={key}
-                className="flex items-start gap-2 rounded border border-border p-2 text-sm"
+                className="flex items-start gap-2 rounded-sm border border-border p-2 text-sm"
               >
                 <Switch
                   checked={(meta[key] as boolean) ?? true}
@@ -496,7 +496,7 @@ export function LeadFormMetaTab({ formId, responses, meta, onChange, onSaveForm,
               </div>
 
               {!canTest && (
-                <p className="text-xs text-amber-400">
+                <p className="text-xs text-warning-ink">
                   Configure o Pixel ID global e o token acima antes de enviar o
                   teste.
                 </p>
@@ -513,15 +513,15 @@ export function LeadFormMetaTab({ formId, responses, meta, onChange, onSaveForm,
 
               {result && (
                 <div
-                  className={`rounded border p-3 text-sm ${
+                  className={`rounded-sm border p-3 text-sm ${
                     result.success
-                      ? "border-emerald-500/30 bg-emerald-500/10"
-                      : "border-red-500/30 bg-red-500/10"
+                      ? "border-success/30 bg-success/10"
+                      : "border-destructive/30 bg-destructive/10"
                   }`}
                 >
                   {result.success ? (
                     <div className="space-y-1">
-                      <p className="flex items-center gap-2 font-medium text-emerald-400">
+                      <p className="flex items-center gap-2 font-medium text-success-ink">
                         <CheckCircle2 className="h-4 w-4" />
                         Evento {result.event_name} recebido pela Meta
                         {result.test_mode ? " (modo teste)" : " (modo produção)"}
@@ -553,7 +553,7 @@ export function LeadFormMetaTab({ formId, responses, meta, onChange, onSaveForm,
                         </div>
                       </dl>
                       {result.messages && result.messages.length > 0 && (
-                        <pre className="mt-2 max-h-24 overflow-auto rounded bg-muted p-2 text-[11px]">
+                        <pre className="mt-2 max-h-24 overflow-auto rounded-sm bg-muted p-2 text-xs">
                           {JSON.stringify(result.messages, null, 2)}
                         </pre>
                       )}
@@ -566,7 +566,7 @@ export function LeadFormMetaTab({ formId, responses, meta, onChange, onSaveForm,
                       </p>
                     </div>
                   ) : (
-                    <p className="flex items-start gap-2 text-red-300">
+                    <p className="flex items-start gap-2 text-destructive">
                       <XCircle className="mt-0.5 h-4 w-4 shrink-0" />
                       <span>{result.error ?? "Falha no envio"}</span>
                     </p>

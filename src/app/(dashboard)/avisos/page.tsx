@@ -460,10 +460,10 @@ export default function AvisosPage() {
   const activeCount = notices?.filter((n) => n.status === "active").length ?? 0;
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-6 p-4 md:p-6">
+    <div className="mx-auto w-full max-w-5xl space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight">Avisos</h1>
+          <h1 className="page-title">Avisos</h1>
           <p className="text-sm text-muted-foreground">
             Lembretes enviados pelo WhatsApp da conta para grupos e contatos.
             {notices && notices.length > 0 && ` ${activeCount} ativo(s).`}
@@ -503,7 +503,7 @@ export default function AvisosPage() {
 
       <div className="space-y-3">
         {notices?.map((n) => (
-          <article key={n.id} className="rounded-2xl border bg-card p-5 shadow-sm transition-shadow hover:shadow-md">
+          <article key={n.id} className="rounded-2xl border border-transparent bg-card p-5 transition-shadow hover:shadow-md">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="min-w-0 flex-1 space-y-2">
                 <div className="flex flex-wrap items-center gap-2">
@@ -547,7 +547,7 @@ export default function AvisosPage() {
                 {n.last_error && <p className="text-xs text-destructive">Último erro: {n.last_error}</p>}
                 <p className="text-xs text-muted-foreground">Envios realizados: {n.run_count}</p>
               </div>
-              <div className="flex shrink-0 flex-wrap gap-2">
+              <div className="flex max-w-full flex-wrap gap-2">
                 <Button size="sm" variant="outline" onClick={() => openEdit(n)} disabled={busyId === n.id}>
                   <Pencil className="size-4" /> Editar
                 </Button>
@@ -952,7 +952,7 @@ function NoticeDialog({ open, onOpenChange, editingId, form, setForm, saving, se
                 )}
 
                 {form.groupJid && (
-                  <div className="space-y-3 rounded-xl border bg-muted/30 p-3">
+                  <div className="space-y-3 rounded-xl border bg-muted p-3">
                     <div className="flex items-center justify-between">
                       <p className="flex items-center gap-1.5 text-sm font-medium">
                         <Users className="size-4" /> Marcar participantes
@@ -996,7 +996,7 @@ function NoticeDialog({ open, onOpenChange, editingId, form, setForm, saving, se
                               >
                                 <span
                                   className={cn(
-                                    "flex size-4 shrink-0 items-center justify-center rounded border",
+                                    "flex size-4 shrink-0 items-center justify-center rounded-sm border",
                                     checked ? "border-primary bg-primary text-primary-foreground" : "border-muted-foreground/40",
                                   )}
                                 >
@@ -1004,9 +1004,9 @@ function NoticeDialog({ open, onOpenChange, editingId, form, setForm, saving, se
                                 </span>
                                 <span className="min-w-0 flex-1">
                                   <span className="block truncate">{p.name}</span>
-                                  <span className="block truncate text-[11px] text-muted-foreground">+{p.phone}</span>
+                                  <span className="block truncate text-xs text-muted-foreground">+{p.phone}</span>
                                 </span>
-                                {p.isAdmin && <span className="text-[10px] uppercase text-muted-foreground">admin</span>}
+                                {p.isAdmin && <span className="text-[11px] uppercase text-muted-foreground">admin</span>}
                               </button>
                             );
                           })}
@@ -1077,7 +1077,7 @@ function NoticeDialog({ open, onOpenChange, editingId, form, setForm, saving, se
                   >
                     <Icon className={cn("size-4", active ? "text-primary" : "text-muted-foreground")} />
                     <span className="text-sm font-medium">{opt.label}</span>
-                    <span className="text-[11px] leading-tight text-muted-foreground">{opt.hint}</span>
+                    <span className="text-xs leading-tight text-muted-foreground">{opt.hint}</span>
                   </button>
                 );
               })}
@@ -1155,7 +1155,7 @@ function NoticeDialog({ open, onOpenChange, editingId, form, setForm, saving, se
                   />
                   <select
                     aria-label="Unidade"
-                    className="h-8 rounded-lg border bg-background px-2 text-sm"
+                    className="h-8 rounded-lg border px-2 text-sm border-transparent bg-field focus-visible:ring-2 focus-visible:ring-ring"
                     value={form.customUnit}
                     onChange={(e) => set("customUnit", e.target.value as "hours" | "days")}
                   >
@@ -1166,7 +1166,7 @@ function NoticeDialog({ open, onOpenChange, editingId, form, setForm, saving, se
               )}
 
               {form.repeat === "monthly" && (
-                <p className="rounded-lg bg-muted/60 px-3 py-2 text-sm text-muted-foreground">
+                <p className="rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground">
                   {dayOf(form.startAt)
                     ? `Enviado todo dia ${dayOf(form.startAt)} de cada mês. Em meses mais curtos, usa o último dia.`
                     : "Escolha a data do primeiro envio: o dia dela vira o dia de todo mês."}
@@ -1178,7 +1178,7 @@ function NoticeDialog({ open, onOpenChange, editingId, form, setForm, saving, se
                 <div className="space-y-1.5">
                   <Label htmlFor="aviso-start" className="text-sm">{startLabel}</Label>
                   <Input id="aviso-start" type="datetime-local" value={form.startAt} onChange={(e) => set("startAt", e.target.value)} />
-                  <p className="text-[11px] text-muted-foreground">Horário de Brasília</p>
+                  <p className="text-xs text-muted-foreground">Horário de Brasília</p>
                 </div>
               </div>
 
@@ -1230,7 +1230,7 @@ function NoticeDialog({ open, onOpenChange, editingId, form, setForm, saving, se
           </section>
 
           {/* Resumo */}
-          <section className="rounded-xl border-2 border-dashed bg-muted/30 p-4">
+          <section className="rounded-xl border-2 border-dashed bg-muted p-4">
             <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Resumo</p>
             <p className="mt-1 text-sm">
               <span className="font-medium">{summary.quando}</span>
@@ -1240,7 +1240,7 @@ function NoticeDialog({ open, onOpenChange, editingId, form, setForm, saving, se
           </section>
         </div>
 
-        <DialogFooter className="border-t px-6 py-4">
+        <DialogFooter className="mx-0 mb-0 border-t px-6 py-4">
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>
             Cancelar
           </Button>

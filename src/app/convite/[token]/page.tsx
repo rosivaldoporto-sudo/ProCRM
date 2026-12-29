@@ -220,7 +220,7 @@ export default function JoinPage() {
   // ----- Loading state (peek pending OR auth not yet resolved) -----
   if (peek === null || authedUserId === undefined) {
     return (
-      <Card className="w-full max-w-md border-border bg-card">
+      <Card className="w-full max-w-md rounded-3xl bg-card py-8 sm:px-3">
         <CardContent className="flex flex-col items-center gap-3 py-12">
           <Loader2 className="size-6 animate-spin text-primary" />
           <p className="text-sm text-muted-foreground">Verificando convite…</p>
@@ -233,10 +233,10 @@ export default function JoinPage() {
   if (!peek.ok) {
     const copy = FAIL_COPY[peek.reason];
     return (
-      <Card className="w-full max-w-md border-border bg-card">
-        <CardHeader className="items-center text-center">
-          <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-red-500/10">
-            <MailX className="h-6 w-6 text-red-400" />
+      <Card className="w-full max-w-md rounded-3xl bg-card py-8 sm:px-3">
+        <CardHeader className="justify-items-center text-center">
+          <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-destructive/10">
+            <MailX className="h-6 w-6 text-destructive" />
           </div>
           <CardTitle className="text-xl text-foreground">{copy.title}</CardTitle>
           <CardDescription className="text-muted-foreground">
@@ -292,9 +292,9 @@ export default function JoinPage() {
 
   // ----- Peek OK -----
   const inviteHeader = (
-    <CardHeader className="items-center text-center">
-      <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
-        <UsersRound className="h-6 w-6 text-primary" />
+    <CardHeader className="justify-items-center text-center">
+      <div className="mb-2 flex h-14 w-14 items-center justify-center rounded-[18px] bg-primary text-primary-foreground">
+        <UsersRound className="h-6 w-6" />
       </div>
       <CardTitle className="text-xl text-foreground">
         Você foi convidado para{' '}
@@ -321,7 +321,7 @@ export default function JoinPage() {
   if (authedUserId) {
     return (
       <>
-        <Card className="w-full max-w-md border-border bg-card">
+        <Card className="w-full max-w-md rounded-3xl bg-card py-8 sm:px-3">
           {inviteHeader}
           <CardContent className="flex flex-col gap-3">
             <Button
@@ -362,7 +362,7 @@ export default function JoinPage() {
           <DialogContent className="bg-popover border-border sm:max-w-md">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2 text-popover-foreground">
-                <AlertTriangle className="size-4 text-amber-400" />
+                <AlertTriangle className="size-4 text-warning-ink" />
                 Não é possível entrar em {peek.account_name} com esta conta
               </DialogTitle>
               <DialogDescription className="text-muted-foreground">
@@ -406,7 +406,7 @@ export default function JoinPage() {
 
   // ----- Not authed: prompt to sign up or sign in -----
   return (
-    <Card className="w-full max-w-md border-border bg-card">
+    <Card className="w-full max-w-md rounded-3xl bg-card py-8 sm:px-3">
       {inviteHeader}
       <CardContent className="flex flex-col gap-2">
         <Link href={`/cadastro?invite=${encodeURIComponent(token!)}`}>

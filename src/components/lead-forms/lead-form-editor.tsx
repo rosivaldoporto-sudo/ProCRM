@@ -75,7 +75,7 @@ function SortableQuestion({ id, children }: { id: string; children: (handle: Rea
         <button
           type="button"
           aria-label="Arrastar para reordenar. Use espaço e as setas no teclado."
-          className="mt-1 flex h-8 w-6 shrink-0 cursor-grab touch-none items-center justify-center rounded text-muted-foreground hover:bg-muted active:cursor-grabbing"
+          className="mt-1 flex h-8 w-6 shrink-0 cursor-grab touch-none items-center justify-center rounded-sm text-muted-foreground hover:bg-muted active:cursor-grabbing"
           {...attributes}
           {...listeners}
         >
@@ -308,14 +308,14 @@ export function LeadFormEditor({ formId }: Props) {
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} /> Atualizar
           </Button>
           <span
-            className={`hidden items-center gap-1.5 text-xs sm:inline-flex ${dirty ? "text-amber-400" : "text-muted-foreground"}`}
+            className={`hidden items-center gap-1.5 text-xs sm:inline-flex ${dirty ? "text-warning-ink" : "text-muted-foreground"}`}
             role="status"
             title={dirty ? "Há alterações ainda não salvas" : lastSaved ? `Salvo às ${lastSaved.toLocaleTimeString("pt-BR")}` : "Nenhuma alteração pendente"}
           >
             {dirty ? (
-              <><span className="h-1.5 w-1.5 rounded-full bg-amber-400" /> Não salvo</>
+              <><span className="h-1.5 w-1.5 rounded-full bg-warning" /> Não salvo</>
             ) : (
-              <><Check className="h-3.5 w-3.5 text-emerald-400" /> Salvo</>
+              <><Check className="h-3.5 w-3.5 text-success-ink" /> Salvo</>
             )}
           </span>
           <Button onClick={() => save()} disabled={saving} title="Salvar (Ctrl+S)">
@@ -334,13 +334,13 @@ export function LeadFormEditor({ formId }: Props) {
             ["Agendados", form.booked_count],
           ].map(([label, v]) => (
             <Card key={label}><CardContent className="p-3 text-center">
-              <p className="text-2xl font-bold text-foreground">{v}</p>
-              <p className="text-[11px] uppercase tracking-wide text-muted-foreground">{label}</p>
+              <p className="page-title text-foreground">{v}</p>
+              <p className="text-xs uppercase tracking-wide text-muted-foreground">{label}</p>
             </CardContent></Card>
           ))}
         </div>
         <div className="mt-2 flex items-center justify-end gap-2">
-          <span className="text-[11px] text-muted-foreground">Resumo zerado mas há respostas na aba abaixo?</span>
+          <span className="text-xs text-muted-foreground">Resumo zerado mas há respostas na aba abaixo?</span>
           <Button variant="ghost" size="sm" onClick={handleRecount} disabled={saving} title="Recalcula os cards a partir das respostas reais">
             <Calculator className="h-3.5 w-3.5" /> Recalcular resumo
           </Button>
@@ -362,8 +362,8 @@ export function LeadFormEditor({ formId }: Props) {
         {/* ---------- BUILD ---------- */}
         <TabsContent value="build" className="space-y-3">
           {(issues.length > 0 || !hasContact) && (
-            <div role="status" className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
-              <p className="flex items-center gap-2 font-medium"><AlertTriangle className="h-4 w-4 shrink-0 text-amber-500" /> Revise antes de publicar</p>
+            <div role="status" className="rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm">
+              <p className="flex items-center gap-2 font-medium"><AlertTriangle className="h-4 w-4 shrink-0 text-warning-ink" /> Revise antes de publicar</p>
               <ul className="mt-1 list-disc space-y-0.5 pl-6 text-xs text-muted-foreground">
                 {issues.map((issue) => <li key={issue}>{issue}</li>)}
                 {!hasContact && <li>Sem pergunta de WhatsApp ou e-mail: o lead não poderá ser contatado e a Meta terá pouco dado para atribuir a conversão.</li>}
@@ -406,7 +406,7 @@ export function LeadFormEditor({ formId }: Props) {
                           }),
                         },
                       });
-                    }} className="text-red-400"><Trash2 className="h-4 w-4" /></Button>
+                    }} className="text-destructive"><Trash2 className="h-4 w-4" /></Button>
                   </div>
                   <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
                     <Input value={b.block_key} onChange={(e) => {
@@ -441,7 +441,7 @@ export function LeadFormEditor({ formId }: Props) {
                       }} className="w-28" placeholder="Peso" />
                     )}
                     {(b.block_type === "choice_single" || b.block_type === "choice_multi") && b.is_qualifier && (
-                      <span className="text-[11px] text-muted-foreground">Marque abaixo quais opções qualificam (pontuação somada).</span>
+                      <span className="text-xs text-muted-foreground">Marque abaixo quais opções qualificam (pontuação somada).</span>
                     )}
                   </div>
                 </div>
@@ -564,7 +564,7 @@ export function LeadFormEditor({ formId }: Props) {
             <RotateCcw className="h-3.5 w-3.5" /> Recomeçar
           </Button>
         </div>
-        <div className="h-[640px] overflow-y-auto rounded-3xl border-4 border-border bg-[#fafaf9]">
+        <div className="h-[640px] overflow-y-auto rounded-3xl border-4 border-border bg-background">
           <PublicForm
             key={previewRun}
             slug={form.slug}
@@ -601,7 +601,7 @@ function OptionsEditor({ block, onChange }: { block: LeadFormBlock; onChange: (c
           <Input type="number" value={o.score ?? 0} className="w-20" placeholder="pontos" onChange={(e) => {
             const no = [...opts]; no[i] = { ...o, score: Number(e.target.value) }; onChange({ ...block.config, options: no });
           }} />
-          <label className="flex items-center gap-1 text-[11px] text-muted-foreground" title="Esta opção qualifica?">
+          <label className="flex items-center gap-1 text-xs text-muted-foreground" title="Esta opção qualifica?">
             <input type="checkbox" checked={(block.config.qualifying_values ?? []).includes(o.value)} onChange={(e) => {
               const cur = new Set(block.config.qualifying_values ?? []);
               if (e.target.checked) cur.add(o.value); else cur.delete(o.value);

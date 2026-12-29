@@ -146,7 +146,7 @@ const ContactRow = memo(function ContactRow({
       style={{ height: ROW_HEIGHT }}
       className={cn(
         "border-border hover:bg-muted/50 cursor-pointer",
-        isSelected && "bg-muted/30"
+        isSelected && "bg-muted"
       )}
       onMouseDown={(e) => {
         // Shift+clique marca um intervalo de linhas, não um trecho de texto.
@@ -193,7 +193,7 @@ const ContactRow = memo(function ContactRow({
             contact.tags.slice(0, 3).map((tag) => (
               <span
                 key={tag.id}
-                className="min-w-0 max-w-28 truncate rounded-full px-2 py-0.5 text-[10px] font-medium"
+                className="min-w-0 max-w-28 truncate rounded-full px-2 py-0.5 text-[11px] font-medium"
                 style={{
                   backgroundColor: tag.color + '20',
                   color: tag.color,
@@ -208,7 +208,7 @@ const ContactRow = memo(function ContactRow({
             <span className="text-muted-foreground text-xs">-</span>
           )}
           {contact.tags && contact.tags.length > 3 && (
-            <span className="shrink-0 text-[10px] text-muted-foreground">
+            <span className="shrink-0 text-[11px] text-muted-foreground">
               +{contact.tags.length - 3}
             </span>
           )}
@@ -730,7 +730,7 @@ export default function ContactsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-bold text-foreground">
+          <h1 className="flex items-center gap-2 page-title text-foreground">
             {t('title')}
             {loading && rows.length > 0 && (
               <Loader2 className="size-4 animate-spin text-muted-foreground" aria-label={t('loading')} />
@@ -740,7 +740,7 @@ export default function ContactsPage() {
             {totalCount > 0 ? t('subtitle', { count: totalCount }) : t('subtitleZero')}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 xl:shrink-0 xl:flex-nowrap">
           {canEditSettings && (
             <Button
               variant="outline"
@@ -797,7 +797,7 @@ export default function ContactsPage() {
                 setPage(0);
               }}
               placeholder={t('searchPlaceholder')}
-              className="pl-8 bg-card border-border text-foreground placeholder:text-muted-foreground"
+              className="pl-8 text-foreground placeholder:text-muted-foreground"
             />
           </div>
 
@@ -813,7 +813,7 @@ export default function ContactsPage() {
               <Filter className="size-4" />
               {t('filterByTags')}
               {selectedTagIds.length > 0 && (
-                <span className="ml-1 inline-flex items-center justify-center rounded-full bg-primary px-1.5 text-[10px] font-semibold text-primary-foreground">
+                <span className="ml-1 inline-flex items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-semibold text-primary-foreground">
                   {selectedTagIds.length}
                 </span>
               )}
@@ -904,7 +904,7 @@ export default function ContactsPage() {
         {(selectedTagIds.length > 0 || channelFilter !== 'all') && (
           <div className="flex flex-wrap items-center gap-1.5">
             {channelFilter !== 'all' && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
+              <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
                 {channelFilter === 'whatsapp'
                   ? t('channelOfficial')
                   : t('channelUazapi')}
@@ -923,7 +923,7 @@ export default function ContactsPage() {
               return (
                 <span
                   key={id}
-                  className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium"
+                  className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium"
                   style={{
                     backgroundColor: tag.color + '20',
                     color: tag.color,
@@ -956,7 +956,7 @@ export default function ContactsPage() {
       {/* Bulk action bar. Fixa no topo: com centenas de linhas selecionadas, a
           ação precisa continuar ao alcance depois de rolar a lista. */}
       {selected.size > 0 && (
-        <div className="sticky -top-4 sm:-top-6 z-20 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-lg border border-border bg-card px-4 py-2 shadow-sm">
+        <div className="sticky -top-2 z-20 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-lg border border-transparent bg-card px-4 py-2">
           {bulkProgress && bulkProgress.kind !== 'delete' ? (
             <div className="min-w-48 flex-1" role="status" aria-live="polite">
               <p className="truncate text-sm text-foreground">
@@ -1058,7 +1058,7 @@ export default function ContactsPage() {
       <div className="rounded-lg border border-border overflow-hidden">
         {/* table-fixed: as larguras não dependem das linhas montadas, senão as
             colunas pulariam a cada rolagem. */}
-        <Table className="table-fixed lg:min-w-[60rem]" aria-rowcount={rows.length + 1}>
+        <Table className="table-fixed lg:min-w-[66rem]" aria-rowcount={rows.length + 1}>
           <TableHeader>
             <TableRow className="border-border hover:bg-transparent">
               <TableHead className="w-10">
@@ -1071,11 +1071,11 @@ export default function ContactsPage() {
                 />
               </TableHead>
               <TableHead className="text-muted-foreground">{t('tableColumns.name')}</TableHead>
-              <TableHead className="w-32 text-muted-foreground">{t('tableColumns.phone')}</TableHead>
+              <TableHead className="w-40 text-muted-foreground">{t('tableColumns.phone')}</TableHead>
               <TableHead className="w-[18%] text-muted-foreground hidden md:table-cell">{t('tableColumns.email')}</TableHead>
               <TableHead className="w-[10%] text-muted-foreground hidden lg:table-cell">{t('tableColumns.company')}</TableHead>
               <TableHead className="w-[20%] text-muted-foreground hidden md:table-cell">{t('tableColumns.tags')}</TableHead>
-              <TableHead className="w-32 text-muted-foreground hidden lg:table-cell">{t('tableColumns.createdAt')}</TableHead>
+              <TableHead className="w-44 text-muted-foreground hidden lg:table-cell">{t('tableColumns.createdAt')}</TableHead>
               <TableHead className="text-muted-foreground w-12" />
             </TableRow>
           </TableHeader>

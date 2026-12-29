@@ -149,7 +149,7 @@ export function QuickRepliesManager() {
           {items.map((qr) => (
             <li
               key={qr.id}
-              className="flex items-start gap-3 rounded-lg border border-border bg-card p-3"
+              className="flex items-start gap-3 rounded-lg border border-transparent bg-card p-3"
             >
               {qr.kind === "interactive" ? (
                 <Zap className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
@@ -172,7 +172,7 @@ export function QuickRepliesManager() {
                   variant="ghost"
                   size="icon-sm"
                   onClick={() => remove(qr.id)}
-                  className="text-red-400 hover:bg-red-500/10 hover:text-red-300"
+                  className="text-destructive hover:bg-destructive/10 hover:text-destructive"
                 >
                   <Trash2 className="h-4 w-4" />
                 </Button>
@@ -195,7 +195,7 @@ export function QuickRepliesManager() {
                   value={draft.title}
                   onChange={(e) => setDraft({ ...draft, title: e.target.value })}
                   placeholder="ex.: Horário de atendimento"
-                  className="bg-muted text-foreground"
+                  className="text-foreground"
                 />
               </div>
               <div className="flex gap-2">
@@ -215,7 +215,7 @@ export function QuickRepliesManager() {
                   value={draft.content_text}
                   onChange={(e) => setDraft({ ...draft, content_text: e.target.value })}
                   placeholder="O texto da mensagem a inserir"
-                  className="min-h-28 bg-muted text-foreground"
+                  className="min-h-28 text-foreground"
                 />
               ) : (
                 <InteractiveBuilder

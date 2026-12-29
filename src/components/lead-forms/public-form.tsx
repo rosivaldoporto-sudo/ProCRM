@@ -608,18 +608,18 @@ export function PublicForm({ slug, nonce, preview }: {
 
   if (error) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-[#fafaf9] p-6 text-center">
-        <p className="max-w-sm text-lg text-stone-500">{error}</p>
+      <div className="sempre-claro flex min-h-dvh items-center justify-center bg-background p-6 text-center">
+        <p className="max-w-sm text-lg text-muted-foreground">{error}</p>
       </div>
     );
   }
   if (!data || !theme) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-[#fafaf9] px-6" aria-busy="true" aria-label="Carregando formulário">
+      <div className="sempre-claro flex min-h-dvh items-center justify-center bg-background px-6" aria-busy="true" aria-label="Carregando formulário">
         <div className="w-full max-w-2xl animate-pulse space-y-4">
-          <div className="h-4 w-16 rounded bg-stone-200" />
-          <div className="h-9 w-4/5 rounded bg-stone-200" />
-          <div className="h-14 w-full rounded-xl bg-stone-200" />
+          <div className="h-4 w-16 rounded bg-accent" />
+          <div className="h-9 w-4/5 rounded bg-accent" />
+          <div className="h-14 w-full rounded-xl bg-accent" />
         </div>
       </div>
     );
@@ -628,13 +628,14 @@ export function PublicForm({ slug, nonce, preview }: {
   const progress = blocks.length
     ? Math.round(((done || sending ? blocks.length : step) / blocks.length) * 100)
     : 0;
-  const fontStack = `${theme.font}, Inter, ui-sans-serif, system-ui, -apple-system, sans-serif`;
+  // "Inter" é o padrão gravado nos formulários: segue a fonte do sistema.
+  const fontStack = `${theme.font === "Inter" ? "" : `${theme.font}, `}var(--font-sans), ui-sans-serif, system-ui, -apple-system, sans-serif`;
   const meetingLink = booking?.meeting_link ?? scheduling?.meeting_link;
 
   return (
     <div
       ref={rootRef}
-      className={`relative flex flex-col bg-[#fafaf9] text-stone-800 antialiased ${preview ? "min-h-full" : "min-h-dvh"}`}
+      className={`sempre-claro relative flex flex-col bg-background text-foreground antialiased ${preview ? "min-h-full" : "min-h-dvh"}`}
       style={{ fontFamily: fontStack, "--pf-accent": accent } as React.CSSProperties}
     >
       <style>{`
@@ -649,7 +650,7 @@ export function PublicForm({ slug, nonce, preview }: {
 
       {/* Barra de progresso fina */}
       <div
-        className={`${preview ? "absolute" : "fixed"} inset-x-0 top-0 z-10 h-1 bg-stone-200/70`}
+        className={`${preview ? "absolute" : "fixed"} inset-x-0 top-0 z-10 h-1 bg-accent`}
         role="progressbar"
         aria-label="Progresso do formulário"
         aria-valuemin={0}
@@ -696,20 +697,20 @@ export function PublicForm({ slug, nonce, preview }: {
             </div>
             {booked && booking ? (
               <>
-                <h2 className="mt-6 text-3xl font-medium leading-tight tracking-tight text-stone-900 sm:text-4xl">
+                <h2 className="mt-6 text-3xl font-semibold leading-tight tracking-[-0.03em] text-foreground sm:text-4xl">
                   Sua reunião está agendada
                 </h2>
-                <p className="mt-4 max-w-lg text-lg leading-relaxed text-stone-500">
+                <p className="mt-4 max-w-lg text-lg leading-relaxed text-muted-foreground">
                   Está tudo certo{booking.attendee_name ? `, ${booking.attendee_name.split(" ")[0]}` : ""}. Anote os detalhes abaixo.
                 </p>
-                <div className="mt-8 max-w-lg rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
-                  <p className="text-xs font-medium uppercase tracking-widest text-stone-500">
+                <div className="mt-8 max-w-lg rounded-xl border border-transparent bg-muted p-6 ">
+                  <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
                     {booking.meeting_title || scheduling?.meeting_title || "Reunião"}
                   </p>
-                  <p className="mt-2 text-xl font-medium text-stone-900">
+                  <p className="mt-2 text-xl font-medium text-foreground">
                     {fmtLongDay(booking.starts_at, scheduleTz)}
                   </p>
-                  <div className="mt-4 space-y-2 text-base text-stone-600">
+                  <div className="mt-4 space-y-2 text-base text-muted-foreground">
                     <p className="flex items-center gap-2.5">
                       <Clock className="h-4 w-4 shrink-0" style={{ color: accent }} />
                       {fmtTime(booking.starts_at, scheduleTz)} às {fmtTime(booking.ends_at, scheduleTz)}
@@ -724,7 +725,7 @@ export function PublicForm({ slug, nonce, preview }: {
                       href={googleCalendarUrl(booking.meeting_title || scheduling?.meeting_title || "Reunião", booking.starts_at, booking.ends_at)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-stone-200 px-4 text-sm font-medium text-stone-700 hover:bg-stone-50"
+                      className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-border px-4 text-sm font-medium text-foreground hover:bg-accent"
                     >
                       <CalendarDays className="h-4 w-4" /> Adicionar à agenda
                     </a>
@@ -744,47 +745,47 @@ export function PublicForm({ slug, nonce, preview }: {
               </>
             ) : (
               <>
-                <h2 className="mt-6 text-3xl font-medium leading-tight tracking-tight text-stone-900 sm:text-4xl">
+                <h2 className="mt-6 text-3xl font-semibold leading-tight tracking-[-0.03em] text-foreground sm:text-4xl">
                   Obrigado!
                 </h2>
-                <p className="mt-4 max-w-lg text-lg leading-relaxed text-stone-500">
+                <p className="mt-4 max-w-lg text-lg leading-relaxed text-muted-foreground">
                   {done.message}
                 </p>
                 {redirecting && (
-                  <p className="mt-3 flex items-center gap-2 text-sm text-stone-500" role="status">
+                  <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground" role="status">
                     <Loader2 className="h-4 w-4 animate-spin" /> Redirecionando…
                   </p>
                 )}
 
                 {done.is_qualified && (
-                  <div className="animate-rise-d1 mt-10 overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
+                  <div className="animate-rise-d1 mt-10 overflow-hidden rounded-xl border border-transparent bg-muted ">
                     {/* Detalhes do evento */}
-                    <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-stone-200 px-5 py-4 sm:px-6">
-                      <p className="flex items-center gap-2 text-base font-medium text-stone-900">
+                    <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-border px-5 py-4 sm:px-6">
+                      <p className="flex items-center gap-2 text-base font-medium text-foreground">
                         <CalendarDays className="h-5 w-5" style={{ color: accent }} />
                         {scheduling?.meeting_title || "Agendar reunião"}
                       </p>
-                      <span className="inline-flex items-center gap-1.5 text-sm text-stone-500">
+                      <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
                         <Clock className="h-4 w-4" /> {scheduling?.duration_min ?? 30} min
                       </span>
-                      <span className="inline-flex items-center gap-1.5 text-sm text-stone-500">
+                      <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
                         <Globe className="h-4 w-4" /> {tzLabel(scheduling?.timezone)}
                       </span>
                     </div>
 
                     {slotsLoading ? (
                       <div className="flex items-center gap-3 px-5 py-10 sm:px-6">
-                        <Loader2 className="h-5 w-5 animate-spin text-stone-500" />
-                        <p className="text-sm text-stone-500">Carregando horários disponíveis…</p>
+                        <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+                        <p className="text-sm text-muted-foreground">Carregando horários disponíveis…</p>
                       </div>
                     ) : slots.length === 0 ? (
-                      <p className="px-5 py-10 text-sm text-stone-500 sm:px-6">
+                      <p className="px-5 py-10 text-sm text-muted-foreground sm:px-6">
                         Sem horários livres nos próximos dias. Fique tranquilo, entraremos em contato.
                       </p>
                     ) : (
                       <div className="grid md:grid-cols-[1fr_190px]">
                         {/* Calendário */}
-                        <div className="border-b border-stone-200 p-4 sm:p-5 md:border-r md:border-b-0">
+                        <div className="border-b border-border p-4 sm:p-5 md:border-r md:border-b-0">
                           <MonthCalendar
                             avail={availDays}
                             selected={selectedDay}
@@ -799,11 +800,11 @@ export function PublicForm({ slug, nonce, preview }: {
                         </div>
                         {/* Horários do dia */}
                         <div className="p-4 sm:p-5">
-                          <p className="text-xs font-medium uppercase tracking-widest text-stone-500">
+                          <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
                             {selectedDay ? fmtShortDay(selectedDay) : "Horários"}
                           </p>
                           {selectedDaySlots.length === 0 ? (
-                            <p className="mt-3 text-sm text-stone-500">
+                            <p className="mt-3 text-sm text-muted-foreground">
                               Selecione um dia com disponibilidade no calendário.
                             </p>
                           ) : (
@@ -819,7 +820,7 @@ export function PublicForm({ slug, nonce, preview }: {
                                     className="min-h-[44px] w-full rounded-lg border px-4 py-2.5 text-sm font-medium transition-all duration-150 active:scale-[0.98]"
                                     style={active
                                       ? { background: accent, borderColor: accent, color: onAccent }
-                                      : { borderColor: "#e7e5e4", color: "#44403c", background: "#fff" }}
+                                      : { borderColor: "transparent", color: "var(--foreground)", background: "var(--background)" }}
                                   >
                                     {fmtTime(s.start, scheduleTz)}
                                   </button>
@@ -832,7 +833,7 @@ export function PublicForm({ slug, nonce, preview }: {
                               type="button"
                               onClick={book}
                               disabled={busy}
-                              className="mt-4 w-full rounded-lg px-5 py-3 text-base font-medium shadow-sm transition-all duration-150 hover:brightness-105 active:scale-[0.98] disabled:opacity-60"
+                              className="mt-4 w-full rounded-[16px] px-5 py-3.5 text-base font-medium transition-all duration-150 hover:brightness-105 active:scale-[0.98] disabled:opacity-60"
                               style={{ background: accent, color: onAccent }}
                             >
                               {busy ? "Agendando…" : "Confirmar"}
@@ -850,33 +851,33 @@ export function PublicForm({ slug, nonce, preview }: {
         ) : sending ? (
           <div key="sending" className="animate-rise">
             <Loader2 className="h-8 w-8 animate-spin" style={{ color: accent }} />
-            <h2 className="mt-6 text-3xl font-medium leading-tight tracking-tight text-stone-900 sm:text-4xl">
+            <h2 className="mt-6 text-3xl font-semibold leading-tight tracking-[-0.03em] text-foreground sm:text-4xl">
               Enviando sua resposta…
             </h2>
-            <p className="mt-4 max-w-md text-lg leading-relaxed text-stone-500">
+            <p className="mt-4 max-w-md text-lg leading-relaxed text-muted-foreground">
               Só um instante, já estamos processando.
             </p>
           </div>
         ) : blocks.length === 0 ? (
           <div key="empty" className="animate-rise">
-            <h2 className="text-3xl font-medium leading-tight tracking-tight text-stone-900 sm:text-4xl">
+            <h2 className="text-3xl font-semibold leading-tight tracking-[-0.03em] text-foreground sm:text-4xl">
               Formulário em preparação
             </h2>
-            <p className="mt-4 max-w-md text-lg leading-relaxed text-stone-500">
+            <p className="mt-4 max-w-md text-lg leading-relaxed text-muted-foreground">
               Este formulário ainda não tem perguntas. Tente novamente em instantes.
             </p>
           </div>
         ) : current ? (
           <div key={`${step}-${blocks.length}`} className="animate-rise">
-            <p className="text-sm font-medium text-stone-500" aria-live="polite">
+            <p className="text-sm font-medium text-muted-foreground" aria-live="polite">
               {step + 1} de {blocks.length}
               {step === 0 && theme.welcome_subtitle && <span> · {theme.welcome_subtitle}</span>}
             </p>
-            <h2 id="pf-question" className="mt-3 text-3xl font-medium leading-tight tracking-tight text-stone-900 sm:text-4xl">
+            <h2 id="pf-question" className="mt-3 text-3xl font-semibold leading-tight tracking-[-0.03em] text-foreground sm:text-4xl">
               {current.config.label}
             </h2>
             {current.config.help_text && (
-              <p className="mt-3 max-w-lg text-base leading-relaxed text-stone-500">
+              <p className="mt-3 max-w-lg text-base leading-relaxed text-muted-foreground">
                 {current.config.help_text}
               </p>
             )}
@@ -892,18 +893,18 @@ export function PublicForm({ slug, nonce, preview }: {
                       key={o.value}
                       onClick={() => chooseOption(o.value)}
                       aria-pressed={selected}
-                      className="group flex w-full items-center gap-4 rounded-xl border bg-white px-4 py-4 text-left transition-all duration-150 hover:-translate-y-[1px] hover:shadow-sm active:scale-[0.99]"
-                      style={selected ? { borderColor: accent, background: `${accent}08` } : { borderColor: "#e7e5e4" }}
+                      className="group flex w-full items-center gap-4 rounded-[18px] border-2 bg-muted px-4 py-4 text-left transition-all duration-150 active:scale-[0.99]"
+                      style={selected ? { borderColor: accent, background: `${accent}08` } : { borderColor: "transparent" }}
                       onMouseEnter={(e) => { e.currentTarget.style.borderColor = accent; }}
-                      onMouseLeave={(e) => { if (!selected) e.currentTarget.style.borderColor = "#e7e5e4"; }}
+                      onMouseLeave={(e) => { if (!selected) e.currentTarget.style.borderColor = "transparent"; }}
                     >
                       <span
-                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border text-sm font-semibold transition-colors duration-150"
-                        style={selected ? { background: accent, borderColor: accent, color: onAccent } : { borderColor: "#d6d3d1", color: "#78716c", background: "#fafaf9" }}
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border text-sm font-semibold transition-colors duration-150"
+                        style={selected ? { background: accent, borderColor: accent, color: onAccent } : { borderColor: "var(--border)", color: "var(--muted-foreground)", background: "var(--background)" }}
                       >
                         {selected ? <Check className="h-4 w-4" /> : (LETTERS[i] ?? i + 1)}
                       </span>
-                      <span className="flex-1 text-lg text-stone-800">{o.label}</span>
+                      <span className="flex-1 text-lg text-foreground">{o.label}</span>
                       <span
                         className="text-xs font-medium opacity-0 transition-opacity duration-150 group-hover:opacity-100"
                         style={{ color: accent }}
@@ -927,20 +928,20 @@ export function PublicForm({ slug, nonce, preview }: {
                           key={o.value}
                           aria-pressed={selected}
                           onClick={() => setMulti((m) => (m.includes(o.value) ? m.filter((x) => x !== o.value) : [...m, o.value]))}
-                          className="flex w-full items-center gap-4 rounded-xl border bg-white px-4 py-4 text-left transition-all duration-150 hover:-translate-y-[1px] hover:shadow-sm active:scale-[0.99]"
+                          className="flex w-full items-center gap-4 rounded-[18px] border-2 bg-muted px-4 py-4 text-left transition-all duration-150 active:scale-[0.99]"
                           style={selected
                             ? { borderColor: accent, background: `${accent}08` }
-                            : { borderColor: "#e7e5e4" }}
+                            : { borderColor: "transparent" }}
                         >
                           <span
-                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border text-sm font-semibold transition-colors duration-150"
+                            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border text-sm font-semibold transition-colors duration-150"
                             style={selected
                               ? { background: accent, borderColor: accent, color: onAccent }
-                              : { borderColor: "#d6d3d1", color: "#78716c", background: "#fafaf9" }}
+                              : { borderColor: "var(--border)", color: "var(--muted-foreground)", background: "var(--background)" }}
                           >
                             {selected ? <Check className="h-4 w-4" /> : (LETTERS[i] ?? i + 1)}
                           </span>
-                          <span className="flex-1 text-lg text-stone-800">{o.label}</span>
+                          <span className="flex-1 text-lg text-foreground">{o.label}</span>
                         </button>
                       );
                     })}
@@ -949,12 +950,12 @@ export function PublicForm({ slug, nonce, preview }: {
                     <button
                       type="button"
                       onClick={() => advance(multi)}
-                      className="rounded-lg px-7 py-3 text-base font-medium shadow-sm transition-all duration-150 hover:brightness-105 active:scale-[0.98]"
+                      className="rounded-[16px] px-7 py-3.5 text-base font-medium transition-all duration-150 hover:brightness-105 active:scale-[0.98]"
                       style={{ background: accent, color: onAccent }}
                     >
                       Continuar
                     </button>
-                    <span className="hidden text-sm text-stone-500 [@media(pointer:fine)]:inline">Pressione Enter ↵</span>
+                    <span className="hidden text-sm text-muted-foreground [@media(pointer:fine)]:inline">Pressione Enter ↵</span>
                   </div>
                 </div>
               )}
@@ -990,16 +991,16 @@ export function PublicForm({ slug, nonce, preview }: {
                       type="button"
                       key={n}
                       onClick={() => advance(n)}
-                      className="h-12 min-w-[44px] flex-1 rounded-lg border bg-white text-base font-medium text-stone-600 transition-all duration-150 hover:-translate-y-[1px] hover:shadow-sm active:scale-95"
-                      style={{ borderColor: "#e7e5e4" }}
+                      className="h-12 min-w-[44px] flex-1 rounded-lg border bg-muted text-base font-medium text-muted-foreground transition-all duration-150 active:scale-95"
+                      style={{ borderColor: "transparent" }}
                       onMouseEnter={(e) => { e.currentTarget.style.borderColor = accent; e.currentTarget.style.color = accent; }}
-                      onMouseLeave={(e) => { e.currentTarget.style.borderColor = "#e7e5e4"; e.currentTarget.style.color = "#57534e"; }}
+                      onMouseLeave={(e) => { e.currentTarget.style.borderColor = "transparent"; e.currentTarget.style.color = "var(--foreground)"; }}
                     >
                       {n}
                     </button>
                   ))}
                 </div>
-                <div className="mt-2 flex justify-between text-xs text-stone-500">
+                <div className="mt-2 flex justify-between text-xs text-muted-foreground">
                   <span>Nada provável</span>
                   <span>Muito provável</span>
                 </div>
@@ -1027,21 +1028,21 @@ export function PublicForm({ slug, nonce, preview }: {
                     min={current.config.min}
                     max={current.config.max}
                     type={current.type === "email" ? "email" : current.type === "number" ? "number" : current.type === "date" ? "date" : current.type === "phone" ? "tel" : "text"}
-                    className="w-full border-0 border-b-2 bg-transparent pb-3 text-2xl text-stone-900 outline-none transition-colors duration-150 placeholder:text-stone-400 sm:text-[28px]"
-                    style={{ borderColor: "#e7e5e4" }}
+                    className="w-full border-0 border-b-2 bg-transparent pb-3 text-2xl text-foreground outline-none transition-colors duration-150 placeholder:text-muted-foreground/70 sm:text-[28px]"
+                    style={{ borderColor: "transparent" }}
                     onFocus={(e) => { e.currentTarget.style.borderColor = accent; }}
-                    onBlur={(e) => { e.currentTarget.style.borderColor = "#e7e5e4"; }}
+                    onBlur={(e) => { e.currentTarget.style.borderColor = "transparent"; }}
                   />
                   <div className="mt-6 flex flex-wrap items-center gap-4">
                     <button
                       type="submit"
                       disabled={busy}
-                      className="inline-flex items-center gap-2 rounded-lg px-7 py-3 text-base font-medium shadow-sm transition-all duration-150 hover:brightness-105 active:scale-[0.98] disabled:opacity-60"
+                      className="inline-flex items-center gap-2 rounded-[16px] px-7 py-3.5 text-base font-medium transition-all duration-150 hover:brightness-105 active:scale-[0.98] disabled:opacity-60"
                       style={{ background: accent, color: onAccent }}
                     >
                       {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <>Responder <ArrowRight className="h-4 w-4" /></>}
                     </button>
-                    <span className="hidden text-sm text-stone-500 [@media(pointer:fine)]:inline">Pressione Enter ↵</span>
+                    <span className="hidden text-sm text-muted-foreground [@media(pointer:fine)]:inline">Pressione Enter ↵</span>
                   </div>
                 </form>
               )}
@@ -1060,21 +1061,21 @@ export function PublicForm({ slug, nonce, preview }: {
                     aria-invalid={!!fieldError}
                     aria-describedby={fieldError ? "pf-error" : undefined}
                     rows={3}
-                    className="w-full resize-none border-0 border-b-2 bg-transparent pb-3 text-2xl text-stone-900 outline-none transition-colors duration-150 placeholder:text-stone-400 sm:text-[28px]"
-                    style={{ borderColor: "#e7e5e4" }}
+                    className="w-full resize-none border-0 border-b-2 bg-transparent pb-3 text-2xl text-foreground outline-none transition-colors duration-150 placeholder:text-muted-foreground/70 sm:text-[28px]"
+                    style={{ borderColor: "transparent" }}
                     onFocus={(e) => { e.currentTarget.style.borderColor = accent; }}
-                    onBlur={(e) => { e.currentTarget.style.borderColor = "#e7e5e4"; }}
+                    onBlur={(e) => { e.currentTarget.style.borderColor = "transparent"; }}
                   />
                   <div className="mt-6 flex flex-wrap items-center gap-4">
                     <button
                       type="submit"
                       disabled={busy}
-                      className="inline-flex items-center gap-2 rounded-lg px-7 py-3 text-base font-medium shadow-sm transition-all duration-150 hover:brightness-105 active:scale-[0.98] disabled:opacity-60"
+                      className="inline-flex items-center gap-2 rounded-[16px] px-7 py-3.5 text-base font-medium transition-all duration-150 hover:brightness-105 active:scale-[0.98] disabled:opacity-60"
                       style={{ background: accent, color: onAccent }}
                     >
                       {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <>Responder <ArrowRight className="h-4 w-4" /></>}
                     </button>
-                    <span className="hidden text-sm text-stone-500 [@media(pointer:fine)]:inline">Pressione Enter ↵</span>
+                    <span className="hidden text-sm text-muted-foreground [@media(pointer:fine)]:inline">Pressione Enter ↵</span>
                   </div>
                 </form>
               )}
@@ -1084,7 +1085,7 @@ export function PublicForm({ slug, nonce, preview }: {
                   <button
                     type="button"
                     onClick={() => advance("seen")}
-                    className="inline-flex items-center gap-2 rounded-lg px-7 py-3 text-base font-medium shadow-sm transition-all duration-150 hover:brightness-105 active:scale-[0.98]"
+                    className="inline-flex items-center gap-2 rounded-[16px] px-7 py-3.5 text-base font-medium transition-all duration-150 hover:brightness-105 active:scale-[0.98]"
                     style={{ background: accent, color: onAccent }}
                   >
                     Continuar <ArrowRight className="h-4 w-4" />
@@ -1100,7 +1101,7 @@ export function PublicForm({ slug, nonce, preview }: {
               <button
                 type="button"
                 onClick={() => advance("")}
-                className="mt-5 min-h-[44px] text-sm font-medium text-stone-500 underline underline-offset-4 hover:text-stone-700"
+                className="mt-5 min-h-[44px] text-sm font-medium text-muted-foreground underline underline-offset-4 hover:text-foreground"
               >
                 Pular esta pergunta
               </button>
@@ -1116,14 +1117,14 @@ export function PublicForm({ slug, nonce, preview }: {
             <button
               type="button"
               onClick={goBack}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md px-2 py-2 text-sm text-stone-500 transition-colors hover:text-stone-600"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md px-2 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
               <ArrowLeft className="h-4 w-4" /> Voltar
             </button>
           )}
         </div>
         {theme.show_branding && (
-          <p className="text-xs text-stone-400">Feito com ProCRM</p>
+          <p className="text-xs text-muted-foreground">Feito com ProCRM</p>
         )}
       </footer>
     </div>
@@ -1245,14 +1246,14 @@ function MonthCalendar({
   return (
     <div>
       <div className="flex items-center justify-between">
-        <p className="text-sm font-medium text-stone-800">{monthName}</p>
+        <p className="text-sm font-medium text-foreground">{monthName}</p>
         <div className="flex items-center gap-1">
           <button
             type="button"
             onClick={() => shift(-1)}
             disabled={!!minMonth && viewKey <= minMonth}
             aria-label="Mês anterior"
-            className="flex h-9 w-9 items-center justify-center rounded-full text-stone-500 transition-colors hover:bg-stone-100 disabled:opacity-30"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent disabled:opacity-30"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -1261,7 +1262,7 @@ function MonthCalendar({
             onClick={() => shift(1)}
             disabled={!!maxMonth && viewKey >= maxMonth}
             aria-label="Próximo mês"
-            className="flex h-9 w-9 items-center justify-center rounded-full text-stone-500 transition-colors hover:bg-stone-100 disabled:opacity-30"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent disabled:opacity-30"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
@@ -1269,7 +1270,7 @@ function MonthCalendar({
       </div>
       <div className="mt-2 grid grid-cols-7 gap-y-1 text-center">
         {["D", "S", "T", "Q", "Q", "S", "S"].map((w, i) => (
-          <span key={i} className="pb-1 text-[11px] font-medium uppercase text-stone-500">
+          <span key={i} className="pb-1 text-[11px] font-medium uppercase text-muted-foreground">
             {w}
           </span>
         ))}
@@ -1292,11 +1293,11 @@ function MonthCalendar({
                 isSel
                   ? { background: accent, color: onAccent, fontWeight: 600 }
                   : has && !isPast
-                    ? { color: "#1c1917", fontWeight: 500 }
-                    : { color: "#d6d3d1" }
+                    ? { color: "var(--foreground)", fontWeight: 500 }
+                    : { color: "var(--border)" }
               }
               onMouseEnter={(e) => {
-                if (!disabled && !isSel) e.currentTarget.style.background = "#f5f5f4";
+                if (!disabled && !isSel) e.currentTarget.style.background = "var(--accent)";
               }}
               onMouseLeave={(e) => {
                 if (!isSel) e.currentTarget.style.background = "transparent";

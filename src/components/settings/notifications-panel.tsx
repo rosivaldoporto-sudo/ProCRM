@@ -83,15 +83,15 @@ const TONE_CLASSES: Record<
   { card: string; icon: string }
 > = {
   ok: {
-    card: "border-emerald-500/25 bg-emerald-500/5",
-    icon: "bg-emerald-500/10 text-emerald-500",
+    card: "border-success/25 bg-success/10",
+    icon: "bg-success/10 text-success-ink",
   },
   warn: {
-    card: "border-amber-500/25 bg-amber-500/5",
-    icon: "bg-amber-500/10 text-amber-500",
+    card: "border-warning/25 bg-warning/10",
+    icon: "bg-warning/10 text-warning-ink",
   },
   muted: {
-    card: "border-border bg-card",
+    card: "border-transparent bg-card",
     icon: "bg-muted text-muted-foreground",
   },
   error: {
@@ -223,7 +223,7 @@ export function NotificationsPanel() {
       </div>
 
       {/* Alertas com o app aberto — preferência deste dispositivo. */}
-      <div className="mt-6 rounded-xl border border-border bg-card">
+      <div className="mt-6 rounded-xl border border-transparent bg-card">
         <div className="border-b border-border px-4 py-3">
           <h3 className="text-sm font-semibold text-foreground">
             {t("inAppTitle")}

@@ -108,17 +108,17 @@ export function UazapiSyncBar() {
 
   if (jobStatus && polling) {
     return (
-      <div className="flex shrink-0 items-center justify-end gap-2 border-b border-border bg-card px-4 py-1.5">
+      <div className="flex shrink-0 items-center justify-end gap-2 border-b border-border bg-background px-4 py-1.5">
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <Smartphone className="h-3 w-3 text-violet-400" />
+          <Smartphone className="h-3 w-3 text-info-ink" />
           <span>Uazapi</span>
-          <Loader2 className="h-3 w-3 animate-spin text-violet-400" />
+          <Loader2 className="h-3 w-3 animate-spin text-info-ink" />
         </div>
         <div className="flex items-center gap-2">
           <div className="hidden sm:block w-48">
             <div className="h-1.5 bg-muted rounded-full overflow-hidden">
               <div
-                className="h-full bg-violet-400 transition-all duration-300"
+                className="h-full bg-info transition-all duration-300"
                 style={{ width: `${jobStatus.progress}%` }}
               />
             </div>
@@ -134,7 +134,7 @@ export function UazapiSyncBar() {
           <button
             type="button"
             onClick={handleCancel}
-            className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+            className="inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 text-xs text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
           >
             <XCircle className="h-3 w-3" />
             Cancelar
@@ -145,12 +145,12 @@ export function UazapiSyncBar() {
   }
 
   return (
-    <div className="flex shrink-0 items-center justify-end gap-2 border-b border-border bg-card px-4 py-1.5">
+    <div className="flex shrink-0 items-center justify-end gap-2 border-b border-border bg-background px-4 py-1.5">
       <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-        <Smartphone className="h-3 w-3 text-violet-400" />
+        <Smartphone className="h-3 w-3 text-info-ink" />
         <span>Uazapi</span>
         {synced ? (
-          <CheckCircle2 className="h-3 w-3 text-emerald-400" />
+          <CheckCircle2 className="h-3 w-3 text-success-ink" />
         ) : null}
       </div>
       <button
@@ -158,7 +158,7 @@ export function UazapiSyncBar() {
         onClick={handleSync}
         disabled={syncing || polling}
         className={cn(
-          "inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs transition-colors",
+          "inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 text-xs transition-colors",
           syncing || polling
             ? "text-muted-foreground cursor-not-allowed"
             : "text-muted-foreground hover:text-foreground hover:bg-muted"
