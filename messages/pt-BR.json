@@ -70,8 +70,6 @@
   },
   "Dashboard": {
     "page": {
-      "title": "Painel",
-      "description": "Análises ao vivo de conversas, contatos, negócios, transmissões e automações.",
       "activeConversations": "Conversas Ativas",
       "newContactsToday": "Novos Contatos Hoje",
       "openDealsValue": "Valor de Negócios Abertos",
@@ -79,7 +77,8 @@
       "newTodayVsYesterday": "novos hoje vs ontem",
       "vsYesterday": "vs ontem",
       "openDeals": "{count} {count, plural, =1 {negócio aberto} other {negócios abertos}}",
-      "noChange": "Sem alterações {suffix}"
+      "noChange": "Sem alterações {suffix}",
+      "now": "Agora"
     },
     "quickActions": {
       "newContact": "Novo Contato",
@@ -97,40 +96,164 @@
       "timeS": "{sec}s atrás",
       "timeM": "{min}min atrás",
       "timeH": "{hr}h atrás",
-      "timeD": "{day}d atrás"
-    },
-    "conversationsChart": {
-      "title": "Conversas ao Longo do Tempo",
-      "description": "Volume diário de mensagens por direção",
-      "days": "{count} {count, plural, =1 {dia} other {dias}}",
-      "noActivity": "Nenhuma atividade de mensagens neste período",
-      "noActivityHint": "Envie ou receba mensagens para começar a preencher este gráfico.",
-      "incoming": "Recebidas",
-      "outgoing": "Enviadas",
-      "tooltipIncoming": "{count} recebidas",
-      "tooltipOutgoing": "{count} enviadas",
-      "ariaLabel": "Conversas por dia"
-    },
-    "pipelineDonut": {
-      "title": "Valor do Funil",
-      "description": "Negócios abertos por etapa",
-      "noOpenDeals": "Nenhum negócio aberto ainda",
-      "noOpenDealsHint": "Crie negócios em Funis para ver a distribuição por etapas aqui.",
-      "dealCount": "{count} {count, plural, =1 {negócio} other {negócios}}",
-      "total": "Total",
-      "ariaLabel": "Valor do funil por etapa"
-    },
-    "responseTimeChart": {
-      "title": "Tempo Médio de Primeira Resposta",
-      "description": "Minutos para responder à primeira mensagem não respondida de um cliente, por dia da semana",
-      "target": "meta {minutes}min",
-      "thisWeek": "Esta semana:",
-      "lastWeek": "Semana passada:",
-      "noReplies": "Nenhuma resposta registrada ainda",
-      "noRepliesHint": "Este gráfico será preenchido conforme você responder às mensagens dos clientes."
+      "timeD": "{day}d atrás",
+      "filter": "Filtrar por tipo",
+      "kind": {
+        "all": "Tudo",
+        "message": "Mensagens",
+        "contact": "Contatos",
+        "deal": "Negócios",
+        "broadcast": "Transmissões",
+        "automation": "Automações"
+      }
     },
     "emptyState": {
       "title": "Dados insuficientes ainda"
+    },
+    "hero": {
+      "title": "Painel",
+      "period": "Período",
+      "days": "{count} dias",
+      "failed": "Não foi possível carregar este período. Escolha outro ou recarregue a página.",
+      "label": {
+        "all": "Mensagens nos últimos {count} dias",
+        "incoming": "Mensagens recebidas nos últimos {count} dias",
+        "outgoing": "Mensagens enviadas nos últimos {count} dias",
+        "contacts": "Contatos novos nos últimos {count} dias"
+      },
+      "metric": {
+        "all": "Todas",
+        "incoming": "Recebidas",
+        "outgoing": "Enviadas",
+        "contacts": "Contatos novos"
+      },
+      "dayDetail": "{incoming, plural, =1 {1 recebida} other {# recebidas}}, {outgoing, plural, =1 {1 enviada} other {# enviadas}} e {contacts, plural, =1 {1 contato novo} other {# contatos novos}}.",
+      "hint": "Passe pela trama para ver cada dia. Um toque fixa o dia.",
+      "more": "{percent}% a mais que nos {count} dias anteriores.",
+      "less": "{percent}% a menos que nos {count} dias anteriores.",
+      "same": "Igual aos {count} dias anteriores.",
+      "wholePeriod": "Ver o período todo",
+      "slider": "Dia em destaque",
+      "truncated": "O volume deste período é muito alto. Os gráficos começam em {day}."
+    },
+    "discoveries": {
+      "title": "Descobertas",
+      "weekday": {
+        "0": "às segundas",
+        "1": "às terças",
+        "2": "às quartas",
+        "3": "às quintas",
+        "4": "às sextas",
+        "5": "aos sábados",
+        "6": "aos domingos"
+      },
+      "waiting": {
+        "title": "{count, plural, =1 {1 conversa espera} other {# conversas esperam}} resposta",
+        "text": "A última mensagem é do cliente. A espera mais longa é de {time}.",
+        "action": "Responder"
+      },
+      "peak": {
+        "title": "O movimento é maior das {from}h às {to}h",
+        "text": "{percent}% das mensagens recebidas chegam nesse horário.",
+        "action": "Ver os horários"
+      },
+      "trend": {
+        "incoming": {
+          "up": "Clientes escreveram {percent}% mais",
+          "down": "Clientes escreveram {percent}% menos"
+        },
+        "contacts": {
+          "up": "Contatos novos subiram {percent}%",
+          "down": "Contatos novos caíram {percent}%"
+        },
+        "text": "Foram {total, number}, contra {before, number} no período anterior.",
+        "action": "Ver na trama"
+      },
+      "slow": {
+        "title": "A resposta demora mais {day}",
+        "text": "Metade delas leva mais de {time}.",
+        "action": "Ver as respostas"
+      },
+      "stage": {
+        "title": "{percent}% do funil está em {name}",
+        "text": "São {value} em negócios abertos nessa etapa.",
+        "action": "Abrir a etapa"
+      }
+    },
+    "funnelMap": {
+      "title": "Onde está o dinheiro",
+      "back": "Voltar para as etapas. Aberta: {name}",
+      "sizeBy": "Tamanho dos blocos",
+      "byValue": "Valor",
+      "byCount": "Quantidade",
+      "failed": "Não foi possível carregar o funil. Recarregue a página.",
+      "allPipelines": "Todos os funis",
+      "empty": "Nenhum negócio aberto ainda",
+      "emptyHint": "Crie negócios em Funis para ver as etapas aqui.",
+      "inDeals": "em {count, plural, =1 {1 negócio aberto} other {# negócios abertos}}",
+      "deals": "{count, plural, =1 {1 negócio} other {# negócios}}",
+      "others": "{count, plural, =1 {Mais 1} other {Outros #}}",
+      "withoutValue": "{count, plural, =1 {1 negócio sem valor não aparece} other {# negócios sem valor não aparecem}} aqui. Veja por quantidade.",
+      "hintStages": "Toque em uma etapa para ver os negócios.",
+      "hintDeals": "Cada bloco é um negócio desta etapa.",
+      "open": "Abrir funis"
+    },
+    "replyDial": {
+      "title": "Tempo de resposta",
+      "weekday": {
+        "0": "Seg",
+        "1": "Ter",
+        "2": "Qua",
+        "3": "Qui",
+        "4": "Sex",
+        "5": "Sáb",
+        "6": "Dom"
+      },
+      "weekdayLong": {
+        "0": "segunda",
+        "1": "terça",
+        "2": "quarta",
+        "3": "quinta",
+        "4": "sexta",
+        "5": "sábado",
+        "6": "domingo"
+      },
+      "within": "em até {minutes} min",
+      "everyDay": "Todos os dias",
+      "explain": "Metade das respostas sai nesse tempo ou antes. {count, plural, =1 {1 resposta} other {# respostas}} no período.",
+      "byWeekday": "Por dia da semana",
+      "bar": "{day}: {time}",
+      "barEmpty": "{day}: sem respostas",
+      "legend": "Tracejado: meta de {minutes} min. Toque em um dia para ver só ele.",
+      "empty": "Nenhuma resposta registrada ainda",
+      "emptyHint": "Este gráfico se preenche conforme você responde aos clientes."
+    },
+    "hoursMap": {
+      "title": "Quando os clientes escrevem",
+      "weekday": {
+        "0": "Seg",
+        "1": "Ter",
+        "2": "Qua",
+        "3": "Qui",
+        "4": "Sex",
+        "5": "Sáb",
+        "6": "Dom"
+      },
+      "weekdayLong": {
+        "0": "segunda",
+        "1": "terça",
+        "2": "quarta",
+        "3": "quinta",
+        "4": "sexta",
+        "5": "sábado",
+        "6": "domingo"
+      },
+      "slot": "{day}, das {from}h às {to}h",
+      "messages": "{count, plural, =1 {1 mensagem} other {# mensagens}}",
+      "best": "é o horário mais movimentado.",
+      "fewer": "Menos",
+      "more": "Mais",
+      "empty": "Nenhuma mensagem recebida neste período."
     }
   },
   "Inbox": {

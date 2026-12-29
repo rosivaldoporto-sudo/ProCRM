@@ -1,246 +1,243 @@
-"use client"
+'use client'
 
-import { useCallback, useEffect, useState } from 'react'
-import dynamic from 'next/dynamic'
-import { createClient } from '@/lib/supabase/client'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useTranslations } from 'next-intl'
+import { DollarSign, MessageSquare, Send, UserPlus } from 'lucide-react'
+
+import { ActivityFeed } from '@/components/dashboard/activity-feed'
+import { Discoveries } from '@/components/dashboard/discoveries'
+import { FunnelMap } from '@/components/dashboard/funnel-map'
+import { Hero } from '@/components/dashboard/hero'
+import { HoursMap } from '@/components/dashboard/hours-map'
+import { MetricCard } from '@/components/dashboard/metric-card'
+import { QuickActions } from '@/components/dashboard/quick-actions'
+import { ReplyDial } from '@/components/dashboard/reply-dial'
+import { Skeleton, SkeletonCard } from '@/components/dashboard/skeleton'
 import { useAuth } from '@/hooks/use-auth'
 import { formatCurrency } from '@/lib/currency'
 import {
-  MessageSquare,
-  UserPlus,
-  DollarSign,
-  Send,
-} from 'lucide-react'
-
+  discoveries,
+  heatCells,
+  replySamples,
+  summarizeReplies,
+} from '@/lib/dashboard/analise'
 import {
   loadActivity,
-  loadConversationsSeries,
+  loadFunnel,
   loadMetrics,
-  loadPipelineDonut,
-  loadResponseTime,
+  loadPeriod,
 } from '@/lib/dashboard/queries'
 import type {
   ActivityItem,
-  ConversationsSeriesPoint,
+  FunnelData,
+  HeroMetric,
   MetricsBundle,
-  PipelineDonutData,
-  ResponseTimeSummary,
+  PeriodData,
+  RangeDays,
 } from '@/lib/dashboard/types'
+import { createClient } from '@/lib/supabase/client'
+import { cn } from '@/lib/utils'
 
-import { MetricCard } from '@/components/dashboard/metric-card'
-import { SkeletonCard } from '@/components/dashboard/skeleton'
-import { QuickActions } from '@/components/dashboard/quick-actions'
-import { ConversationsChart } from '@/components/dashboard/conversations-chart'
-import { PipelineDonut } from '@/components/dashboard/pipeline-donut'
-import { ActivityFeed } from '@/components/dashboard/activity-feed'
-
-// Único gráfico do painel que usa recharts (110 KB gzip): fica no fim da página,
-// então não precisa atrasar o carregamento do que aparece primeiro.
-const ResponseTimeChart = dynamic(
-  () =>
-    import('@/components/dashboard/response-time-chart').then(
-      (m) => m.ResponseTimeChart
-    ),
-  { ssr: false, loading: () => <SkeletonCard /> }
-)
-
-import { useTranslations } from 'next-intl'
-
-type RangeDays = 7 | 30 | 90
+type Loaded = PeriodData & { readAt: number }
 
 export default function DashboardPage() {
   const t = useTranslations('Dashboard.page')
   const { defaultCurrency } = useAuth()
+
   const [metrics, setMetrics] = useState<MetricsBundle | null>(null)
   const [metricsLoading, setMetricsLoading] = useState(true)
-
-  const [range, setRange] = useState<RangeDays>(30)
-  // Keep a cache per range so switching tabs doesn't re-fetch what we
-  // already have. Ranges the user hasn't opened yet stay null and
-  // trigger a fetch on first view.
-  const [series, setSeries] = useState<Record<RangeDays, ConversationsSeriesPoint[] | null>>({
-    7: null,
-    30: null,
-    90: null,
-  })
-  const [seriesLoading, setSeriesLoading] = useState(true)
-
-  const [pipeline, setPipeline] = useState<PipelineDonutData | null>(null)
-  const [pipelineLoading, setPipelineLoading] = useState(true)
-
-  const [responseTime, setResponseTime] = useState<ResponseTimeSummary | null>(null)
-  const [responseTimeLoading, setResponseTimeLoading] = useState(true)
-
   const [activity, setActivity] = useState<ActivityItem[] | null>(null)
   const [activityLoading, setActivityLoading] = useState(true)
+  const [funnel, setFunnel] = useState<FunnelData | null>(null)
+  const [funnelFailed, setFunnelFailed] = useState(false)
 
-  const loadAll = useCallback(() => {
-    const db = createClient()
+  const [range, setRange] = useState<RangeDays>(30)
+  // Cada período fica guardado: voltar a ele não consulta de novo.
+  const [periods, setPeriods] = useState<Partial<Record<RangeDays, Loaded>>>({})
+  const [failed, setFailed] = useState<Partial<Record<RangeDays, boolean>>>({})
+  // O último período carregado continua na tela enquanto o novo chega.
+  const [lastRange, setLastRange] = useState<RangeDays>(30)
 
-    // Kick everything off in parallel. Each block has its own
-    // setState + finally so a slow query doesn't hold up faster
-    // sections — each widget shows its own skeleton independently.
-    void loadMetrics(db)
-      .then((m) => setMetrics(m))
-      .catch((err) => console.error('[dashboard] metrics failed:', err))
-      .finally(() => setMetricsLoading(false))
+  const [metric, setMetric] = useState<HeroMetric>('all')
+  const [stageId, setStageId] = useState<string | null>(null)
 
-    void loadConversationsSeries(db, 30)
-      .then((s) => setSeries((prev) => ({ ...prev, 30: s })))
-      .catch((err) => console.error('[dashboard] series failed:', err))
-      .finally(() => setSeriesLoading(false))
-
-    void loadPipelineDonut(db)
-      .then((p) => setPipeline(p))
-      .catch((err) => console.error('[dashboard] pipeline failed:', err))
-      .finally(() => setPipelineLoading(false))
-
-    void loadResponseTime(db)
-      .then((r) => setResponseTime(r))
-      .catch((err) => console.error('[dashboard] response time failed:', err))
-      .finally(() => setResponseTimeLoading(false))
-
-    // Fetch up to 50 so the biggest page-size option in the feed
-    // (50 rows) is already in memory — switching sizes then becomes
-    // a pure client-side slice with no extra round trip.
-    void loadActivity(db, 50)
-      .then((a) => setActivity(a))
-      .catch((err) => console.error('[dashboard] activity failed:', err))
-      .finally(() => setActivityLoading(false))
+  const loadRange = useCallback((r: RangeDays) => {
+    loadPeriod(createClient(), r)
+      .then((p) => {
+        setPeriods((prev) => ({ ...prev, [r]: { ...p, readAt: Date.now() } }))
+        setLastRange(r)
+      })
+      .catch((err) => {
+        console.error('[dashboard] period failed:', err)
+        setFailed((prev) => ({ ...prev, [r]: true }))
+      })
   }, [])
 
   useEffect(() => {
-    loadAll()
-  }, [loadAll])
+    const db = createClient()
+    // Tudo em paralelo: uma consulta lenta não segura as outras partes.
+    loadRange(30)
+    loadMetrics(db)
+      .then(setMetrics)
+      .catch((err) => console.error('[dashboard] metrics failed:', err))
+      .finally(() => setMetricsLoading(false))
+    loadFunnel(db)
+      .then(setFunnel)
+      .catch((err) => {
+        console.error('[dashboard] funnel failed:', err)
+        setFunnelFailed(true)
+      })
+    loadActivity(db, 50)
+      .then(setActivity)
+      .catch((err) => console.error('[dashboard] activity failed:', err))
+      .finally(() => setActivityLoading(false))
+  }, [loadRange])
 
-  // Range switch handler — kept in an event callback (not an effect)
-  // so the setState calls stay out of the react-hooks/set-state-in-effect
-  // rule's way. The cached bucket check means switching back to a
-  // previously-viewed range is instant and doesn't re-fetch.
-  const handleRangeChange = useCallback(
-    (r: RangeDays) => {
-      setRange(r)
-      if (series[r] !== null) return
-      setSeriesLoading(true)
-      const db = createClient()
-      loadConversationsSeries(db, r)
-        .then((s) => setSeries((prev) => ({ ...prev, [r]: s })))
-        .catch((err) => console.error('[dashboard] series failed:', err))
-        .finally(() => setSeriesLoading(false))
-    },
-    [series],
-  )
+  const changeRange = (r: RangeDays) => {
+    setRange(r)
+    if (periods[r]) {
+      setLastRange(r)
+      return
+    }
+    setFailed((prev) => ({ ...prev, [r]: false }))
+    loadRange(r)
+  }
+
+  const rangeFailed = failed[range] ?? false
+  const period = periods[range] ?? (rangeFailed ? null : periods[lastRange]) ?? null
+  const loading = !periods[range] && !rangeFailed
+
+  const analysis = useMemo(() => {
+    if (!period) return null
+    const replies = summarizeReplies(replySamples(period.messages))
+    return {
+      replies,
+      heat: heatCells(period.messages),
+      cards: discoveries({ ...period, replies, funnel }),
+    }
+  }, [period, funnel])
+
+  const week = periods[30]?.days.slice(-7)
+  const openValue = funnel?.deals.reduce((a, d) => a + d.value, 0) ?? 0
+  const stale = cn('transition-opacity', loading && 'opacity-50')
 
   return (
     <div className="space-y-6">
-      {/* Palco: título e números do dia */}
-      <section className="space-y-5 rounded-[28px] bg-stage p-4 sm:p-6">
-      <div>
-        <h1 className="page-title text-foreground">{t('title')}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {t('description')}
-        </p>
-      </div>
+      <Hero
+        data={period}
+        loading={loading}
+        failed={rangeFailed}
+        range={range}
+        onRangeChange={changeRange}
+        metric={metric}
+        onMetricChange={setMetric}
+      />
 
-      {/* Metric cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {analysis ? (
+        <div className={stale}>
+          <Discoveries
+            items={analysis.cards}
+            currency={defaultCurrency}
+            readAt={period!.readAt}
+            onMetric={setMetric}
+            onStage={setStageId}
+          />
+        </div>
+      ) : (
+        !rangeFailed && <Skeleton className="h-48 w-full rounded-xl" />
+      )}
+
+      <section aria-label={t('now')} className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {metricsLoading || !metrics ? (
-          Array.from({ length: 4 }).map((_, i) => <SkeletonCard key={i} />)
+          Array.from({ length: 4 }, (_, i) => <SkeletonCard key={i} />)
         ) : (
           <>
             <MetricCard
               title={t('activeConversations')}
-              value={metrics.activeConversations.current.toLocaleString()}
+              value={metrics.activeConversations.current.toLocaleString('pt-BR')}
               icon={MessageSquare}
+              href="/conversas"
+              color="var(--success-ink)"
+              spark={week?.map((d) => d.incoming)}
               delta={{
                 sign: metrics.activeConversations.previous,
                 label: deltaLabel(
-                  metrics.activeConversations.previous, 
-                  t('newTodayVsYesterday'), 
-                  t('noChange', { suffix: t('vsYesterday') })
+                  metrics.activeConversations.previous,
+                  t('newTodayVsYesterday'),
+                  t('noChange', { suffix: t('vsYesterday') }),
                 ),
               }}
             />
             <MetricCard
               title={t('newContactsToday')}
-              value={metrics.newContactsToday.current.toLocaleString()}
+              value={metrics.newContactsToday.current.toLocaleString('pt-BR')}
               icon={UserPlus}
-              delta={{
-                sign:
-                  metrics.newContactsToday.current - metrics.newContactsToday.previous,
-                label: deltaLabel(
-                  metrics.newContactsToday.current - metrics.newContactsToday.previous,
-                  t('vsYesterday'),
-                  t('noChange', { suffix: t('vsYesterday') })
-                ),
-              }}
-            />
-            <MetricCard
-              title={t('openDealsValue')}
-              value={formatCurrency(metrics.openDealsValue, defaultCurrency)}
-              icon={DollarSign}
-              subtitle={t('openDeals', { count: metrics.openDealsCount })}
+              href="/contatos"
+              color="var(--info-ink)"
+              spark={week?.map((d) => d.contacts)}
+              delta={deltaOf(metrics.newContactsToday)}
             />
             <MetricCard
               title={t('messagesSentToday')}
-              value={metrics.messagesSentToday.current.toLocaleString()}
+              value={metrics.messagesSentToday.current.toLocaleString('pt-BR')}
               icon={Send}
-              delta={{
-                sign:
-                  metrics.messagesSentToday.current - metrics.messagesSentToday.previous,
-                label: deltaLabel(
-                  metrics.messagesSentToday.current - metrics.messagesSentToday.previous,
-                  t('vsYesterday'),
-                  t('noChange', { suffix: t('vsYesterday') })
-                ),
-              }}
+              href="/conversas"
+              color="var(--warning-ink)"
+              spark={week?.map((d) => d.outgoing)}
+              delta={deltaOf(metrics.messagesSentToday)}
+            />
+            <MetricCard
+              title={t('openDealsValue')}
+              value={funnel ? formatCurrency(openValue, defaultCurrency) : '—'}
+              icon={DollarSign}
+              href="/funis"
+              color="var(--foreground)"
+              subtitle={funnel ? t('openDeals', { count: funnel.deals.length }) : undefined}
             />
           </>
         )}
-      </div>
       </section>
 
-      {/* Quick actions */}
       <QuickActions />
 
-      {/* Charts row */}
-      {/* items-stretch (the grid default) stretches the two columns to
-          match the tallest sibling; adding h-full on each wrapper and
-          on the inner panels makes both cards actually fill that
-          stretched height so their rounded borders line up. Without
-          this, the pipeline card rendered at its natural (shorter)
-          height while the line chart drove the row height. */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
-        <div className="h-full lg:col-span-3">
-          <ConversationsChart
-            series={series}
-            loading={seriesLoading}
-            range={range}
-            onRangeChange={handleRangeChange}
-          />
-        </div>
-        <div className="h-full lg:col-span-2">
-          <PipelineDonut
-            data={pipeline}
-            loading={pipelineLoading}
-            currency={defaultCurrency}
-          />
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
+        <FunnelMap
+          data={funnel}
+          failed={funnelFailed}
+          currency={defaultCurrency}
+          stageId={stageId}
+          onStageChange={setStageId}
+        />
+        <div className={cn('grid content-start gap-4', stale)}>
+          {analysis ? (
+            <>
+              <ReplyDial data={analysis.replies} />
+              <HoursMap cells={analysis.heat} />
+            </>
+          ) : (
+            !rangeFailed && <Skeleton className="h-[380px] w-full rounded-xl" />
+          )}
         </div>
       </div>
 
-      {/* Response time */}
-      <ResponseTimeChart data={responseTime} loading={responseTimeLoading} />
-
-      {/* Activity feed */}
       <ActivityFeed items={activity} loading={activityLoading} />
     </div>
   )
-}
 
-// ------------------------------------------------------------
+  function deltaOf({ current, previous }: { current: number; previous: number }) {
+    return {
+      sign: current - previous,
+      label: deltaLabel(
+        current - previous,
+        t('vsYesterday'),
+        t('noChange', { suffix: t('vsYesterday') }),
+      ),
+    }
+  }
+}
 
 function deltaLabel(delta: number, suffix: string, noChangeLabel: string): string {
   if (delta === 0) return noChangeLabel
   const sign = delta > 0 ? '+' : ''
-  return `${sign}${delta.toLocaleString()} ${suffix}`
+  return `${sign}${delta.toLocaleString('pt-BR')} ${suffix}`
 }
