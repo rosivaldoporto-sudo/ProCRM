@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { getClientIp } from './request-ip';
 
 function req(headers: Record<string, string>): Request {
@@ -6,7 +6,18 @@ function req(headers: Record<string, string>): Request {
 }
 
 describe('getClientIp', () => {
-  it('prefere cf-connecting-ip válido', () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it('ignora cf-connecting-ip quando não há Cloudflare na frente', () => {
+    expect(
+      getClientIp(
+        req({ 'cf-connecting-ip': '1.2.3.4', 'x-real-ip': '5.6.7.8' })
+      )
+    ).toBe('5.6.7.8');
+  });
+
+  it('prefere cf-connecting-ip válido quando a Cloudflare é confiável', () => {
+    vi.stubEnv('TRUST_CF_CONNECTING_IP', 'true');
     expect(
       getClientIp(
         req({

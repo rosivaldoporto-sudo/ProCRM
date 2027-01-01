@@ -15,7 +15,11 @@
     "createAccount": "Criar conta",
     "invalidCredentials": "E-mail ou senha inválidos.",
     "rateLimitError": "Muitas tentativas de login. Aguarde alguns minutos e tente novamente.",
-    "unavailableError": "Não foi possível entrar agora. Verifique sua conexão e tente novamente."
+    "unavailableError": "Não foi possível entrar agora. Verifique sua conexão e tente novamente.",
+    "captchaError": "Não foi possível confirmar que você não é um robô. Tente novamente.",
+    "emailNotConfirmed": "Confirme seu e-mail antes de entrar. Enviamos o link quando você criou a conta.",
+    "emailConfirmed": "E-mail confirmado. Entre com sua senha para continuar.",
+    "confirmationLinkInvalid": "Este link de confirmação venceu ou já foi usado. Tente entrar; se não conseguir, crie a conta de novo para receber outro link."
   },
   "Sidebar": {
     "title": "ProCRM",
@@ -2058,7 +2062,7 @@
     },
     "security": {
       "title": "Login e segurança",
-      "description": "Altere sua senha e saia dos seus dispositivos. Estas ações mantêm sua conta segura."
+      "description": "Altere sua senha, ative a verificação em duas etapas e saia dos seus dispositivos."
     },
     "apiKeys": {
       "title": "Chaves de API",
@@ -2177,5 +2181,41 @@
       "reindexTooltip": "Reincorporar todos os documentos (ex: após adicionar uma chave de embeddings)",
       "loading": "Carregando…"
     }
+  },
+  "TwoFactor": {
+    "title": "Verificação em duas etapas",
+    "description": "Além da senha, peça um código do aplicativo autenticador a cada login. Protege a conta mesmo se a senha vazar.",
+    "statusOn": "Ativada",
+    "statusOff": "Desativada",
+    "loading": "Carregando...",
+    "loadFailed": "Não foi possível carregar a verificação em duas etapas.",
+    "retry": "Tentar novamente",
+    "enable": "Ativar",
+    "addDevice": "Adicionar outro aparelho",
+    "singleDeviceHint": "Cadastre um segundo aparelho. Se perder o único que tem, você fica sem acesso à conta.",
+    "addedOn": "Adicionado em {date}",
+    "remove": "Remover",
+    "removeTitle": "Remover este aparelho?",
+    "removeLastDesc": "É o único aparelho cadastrado. Sem ele, sua conta volta a depender só da senha.",
+    "removeDesc": "Os códigos deste aparelho deixam de funcionar. Os outros continuam valendo.",
+    "cancel": "Cancelar",
+    "removed": "Aparelho removido",
+    "enabled": "Verificação em duas etapas ativada",
+    "deviceName": "Nome do aparelho",
+    "devicePlaceholder": "Ex.: celular do João",
+    "deviceNameTaken": "Você já tem um aparelho com este nome. Escolha outro.",
+    "continue": "Continuar",
+    "scan": "Abra o Google Authenticator, o Microsoft Authenticator ou outro aplicativo autenticador e leia o QR Code.",
+    "qrAlt": "QR Code para o aplicativo autenticador",
+    "manual": "Não consegue ler? Digite esta chave no aplicativo:",
+    "code": "Código de 6 dígitos",
+    "confirm": "Confirmar",
+    "verifying": "Verificando...",
+    "challengeTitle": "Confirme que é você",
+    "challengeDesc": "Digite o código que aparece no seu aplicativo autenticador.",
+    "setupTitle": "Proteja sua conta",
+    "setupDesc": "Proprietários e administradores precisam da verificação em duas etapas para acessar o sistema. Leva cerca de um minuto.",
+    "lostDevice": "Perdeu o aparelho? Peça ao suporte para redefinir sua verificação.",
+    "signOut": "Sair e usar outra conta"
   }
 }

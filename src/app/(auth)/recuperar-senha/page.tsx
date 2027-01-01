@@ -4,6 +4,8 @@ import { useState } from "react";
 import { Roseta } from "@/components/layout/roseta";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import { useCaptcha } from "@/components/auth/captcha";
+import { authErrorMessage } from "@/lib/auth/auth-error-message";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -21,6 +23,7 @@ export default function ForgotPasswordPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+  const captcha = useCaptcha();
   const supabase = createClient();
 
   const handleReset = async (e: React.FormEvent) => {
@@ -30,10 +33,12 @@ export default function ForgotPasswordPage() {
 
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`,
+      ...captcha.options,
     });
 
     if (error) {
-      setError(error.message);
+      setError(authErrorMessage(error));
+      captcha.reset();
       setLoading(false);
       return;
     }
@@ -111,9 +116,11 @@ export default function ForgotPasswordPage() {
               />
             </div>
 
+            {captcha.field()}
+
             <Button
               type="submit"
-              disabled={loading}
+              disabled={loading || !captcha.ready}
               className="mt-2 h-12 w-full rounded-[16px] bg-primary text-base text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
             >
               {loading ? "Enviando..." : "Enviar link de redefinição"}

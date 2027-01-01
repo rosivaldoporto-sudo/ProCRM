@@ -5,6 +5,9 @@ import { Roseta } from "@/components/layout/roseta";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { useCaptcha } from "@/components/auth/captcha";
+import { authErrorMessage } from "@/lib/auth/auth-error-message";
+import { MIN_PASSWORD_LENGTH } from "@/lib/auth/password";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -15,7 +18,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { MessageSquare, CheckCircle, UsersRound } from "lucide-react";
+import { MessageSquare, MailCheck, UsersRound } from "lucide-react";
 
 // `useSearchParams` opts the component out of static prerendering
 // unless wrapped in Suspense — same pattern as /login.
@@ -32,8 +35,8 @@ function SignupPageInner() {
   // When the user lands here from `/convite/<token>` we carry the
   // invite token in the query so it survives the signup → email
   // verification → redirect round-trip. `emailRedirectTo` below
-  // points back at `/convite/<token>` so the user lands on the redeem
-  // step after verifying instead of being dropped on /dashboard.
+  // leads back to `/convite/<token>` so the user lands on the redeem
+  // step after verifying instead of being dropped on /painel.
   const inviteToken = searchParams.get("invite");
 
   const [fullName, setFullName] = useState("");
@@ -43,6 +46,7 @@ function SignupPageInner() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+  const captcha = useCaptcha();
   const supabase = createClient();
 
   const handleSignup = async (e: React.FormEvent) => {
@@ -54,35 +58,44 @@ function SignupPageInner() {
       return;
     }
 
-    if (password.length < 6) {
-      setError("A senha deve ter no mínimo 6 caracteres");
+    if (password.length < MIN_PASSWORD_LENGTH) {
+      setError(`A senha deve ter no mínimo ${MIN_PASSWORD_LENGTH} caracteres`);
       return;
     }
 
     setLoading(true);
 
-    // If we have an invite token, point Supabase's verification
-    // email back at the join page so the user can accept after
-    // verifying. Without a token, Supabase uses its default
-    // redirect (the app root).
-    const emailRedirectTo = inviteToken
-      ? `${window.location.origin}/convite/${encodeURIComponent(inviteToken)}`
-      : `${window.location.origin}/painel`;
+    const destination = inviteToken
+      ? `/convite/${encodeURIComponent(inviteToken)}`
+      : "/painel";
 
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: {
         data: {
           full_name: fullName,
         },
-        ...(emailRedirectTo ? { emailRedirectTo } : {}),
+        // The confirmation link carries a one-time code that only
+        // /auth/callback exchanges for a session; it then forwards the
+        // user to `next` (the join page when there's an invite).
+        emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(destination)}`,
+        ...captcha.options,
       },
     });
 
     if (error) {
-      setError(error.message);
+      setError(authErrorMessage(error));
+      captcha.reset();
       setLoading(false);
+      return;
+    }
+
+    // Supabase only returns a session here while "Confirm email" is off.
+    // Full-page navigation for the same reason as /entrar: the proxy has
+    // to see the cookies that were just written.
+    if (data.session) {
+      window.location.href = destination;
       return;
     }
 
@@ -97,13 +110,15 @@ function SignupPageInner() {
         <Card className="w-full max-w-md rounded-3xl bg-card py-8 sm:px-3">
           <CardHeader className="justify-items-center text-center">
             <div className="mb-2 flex h-14 w-14 items-center justify-center rounded-[18px] bg-primary text-primary-foreground">
-              <CheckCircle className="h-6 w-6" />
+              <MailCheck className="h-6 w-6" />
             </div>
             <CardTitle className="text-xl text-foreground">
-              Conta criada
+              Confirme seu e-mail
             </CardTitle>
             <CardDescription className="text-muted-foreground">
-              Sua conta foi criada com sucesso. Você será redirecionado para o painel.
+              Enviamos um link de confirmação para{" "}
+              <span className="text-foreground">{email}</span>. Abra o link para
+              ativar sua conta. Se não encontrar, confira a caixa de spam.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -187,7 +202,9 @@ function SignupPageInner() {
               <Input
                 id="password"
                 type="password"
-                placeholder="No mínimo 6 caracteres"
+                placeholder={`No mínimo ${MIN_PASSWORD_LENGTH} caracteres`}
+                autoComplete="new-password"
+                minLength={MIN_PASSWORD_LENGTH}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
@@ -210,9 +227,11 @@ function SignupPageInner() {
               />
             </div>
 
+            {captcha.field()}
+
             <Button
               type="submit"
-              disabled={loading}
+              disabled={loading || !captcha.ready}
               className="mt-2 h-12 w-full rounded-[16px] bg-primary text-base text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
             >
               {loading ? "Criando conta..." : "Criar conta"}
