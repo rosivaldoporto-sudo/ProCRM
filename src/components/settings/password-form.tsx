@@ -5,6 +5,10 @@ import { toast } from 'sonner';
 import { Loader2, KeyRound } from 'lucide-react';
 
 import { createClient } from '@/lib/supabase/client';
+import { verifyPassword } from '@/lib/supabase/verify-password';
+import { authErrorMessage } from '@/lib/auth/auth-error-message';
+import { MIN_PASSWORD_LENGTH as MIN_PASSWORD } from '@/lib/auth/password';
+import { useCaptcha } from '@/components/auth/captcha';
 import { useAuth } from '@/hooks/use-auth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -18,12 +22,11 @@ import {
 } from '@/components/ui/card';
 import { useTranslations } from 'next-intl';
 
-const MIN_PASSWORD = 8;
-
 export function PasswordForm() {
   const t = useTranslations('Settings.profile');
   const { profile } = useAuth();
   const supabase = createClient();
+  const captcha = useCaptcha();
 
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
@@ -49,24 +52,31 @@ export function PasswordForm() {
     setSaving(true);
 
     try {
-      // Supabase doesn't expose a "verify password without issuing a
-      // session" API, so we re-authenticate with the provided current
-      // password. If it matches, the session refreshes silently; if it
-      // doesn't, we abort before calling updateUser.
-      const { error: signInError } = await supabase.auth.signInWithPassword({
-        email: profile.email,
-        password: current,
-      });
-      if (signInError) {
-        toast.error(t('currentPasswordIncorrect'));
+      // Checked apart from the current session: signing in again here would
+      // replace it with one that hasn't passed two-factor verification.
+      const verifyError = await verifyPassword(
+        profile.email,
+        current,
+        captcha.options
+      );
+      if (verifyError) {
+        toast.error(
+          verifyError.code === 'invalid_credentials'
+            ? t('currentPasswordIncorrect')
+            : authErrorMessage(verifyError)
+        );
         return;
       }
 
       const { error: updateError } = await supabase.auth.updateUser({
         password: next,
+        // Lets "Require current password" be enabled in the Supabase panel.
+        current_password: current,
       });
       if (updateError) {
-        toast.error(t('passwordUpdateFailed', { message: updateError.message }));
+        toast.error(
+          t('passwordUpdateFailed', { message: authErrorMessage(updateError) })
+        );
         return;
       }
 
@@ -78,6 +88,7 @@ export function PasswordForm() {
       const msg = err instanceof Error ? err.message : 'Erro desconhecido';
       toast.error(msg);
     } finally {
+      captcha.reset();
       setSaving(false);
     }
   };
@@ -150,10 +161,14 @@ export function PasswordForm() {
             </p>
           )}
 
+          {captcha.field('interaction-only')}
+
           <div className="flex justify-end">
             <Button
               type="submit"
-              disabled={saving || !current || !next || !confirm}
+              disabled={
+                saving || !current || !next || !confirm || !captcha.ready
+              }
             >
               {saving ? (
                 <>

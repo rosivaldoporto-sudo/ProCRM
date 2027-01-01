@@ -8,7 +8,13 @@ import { NextRequest } from 'next/server';
 //                      i.e. the freshly *rotated* auth token. The whole point
 //                      of the test is that these must survive onto whatever
 //                      response the proxy returns — including redirects.
-let mockUser: { id: string } | null = null;
+let mockUser: { id: string; factors?: Array<{ status: string }> } | null = null;
+// `mockAal`  — assurance level carried by the session's access token.
+// `mockRole` — account_role returned by the profiles lookup.
+let mockAal = 'aal1';
+let mockRole = 'owner';
+const accessToken = () =>
+  `h.${Buffer.from(JSON.stringify({ aal: mockAal })).toString('base64url')}.s`;
 let refreshedCookies: Array<{
   name: string;
   value: string;
@@ -31,7 +37,17 @@ vi.mock('@supabase/ssr', () => ({
         if (refreshedCookies.length) opts.cookies.setAll(refreshedCookies);
         return { data: { user: mockUser } };
       },
+      getSession: async () => ({
+        data: { session: { access_token: accessToken() } },
+      }),
     },
+    from: () => ({
+      select: () => ({
+        eq: () => ({
+          maybeSingle: async () => ({ data: { account_role: mockRole } }),
+        }),
+      }),
+    }),
   }),
 }));
 
@@ -42,10 +58,15 @@ beforeEach(() => {
   process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://test.supabase.co';
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = 'anon-key';
   mockUser = null;
+  mockAal = 'aal1';
+  mockRole = 'owner';
   refreshedCookies = [];
 });
 
-afterEach(() => vi.clearAllMocks());
+afterEach(() => {
+  vi.clearAllMocks();
+  vi.unstubAllEnvs();
+});
 
 const ROTATED = {
   name: 'sb-test-auth-token',
@@ -107,7 +128,14 @@ describe('proxy — refreshed auth cookies survive redirects', () => {
 });
 
 describe('proxy — protected pages', () => {
-  it.each(['/painel', '/formularios', '/formularios/agenda', '/configuracoes'])(
+  it.each([
+    '/painel',
+    '/avisos',
+    '/formularios',
+    '/formularios/agenda',
+    '/configuracoes',
+    '/verificacao',
+  ])(
     'sends a logged-out visitor from %s to /entrar',
     async (path) => {
       const res = await proxy(new NextRequest(`https://app.test${path}`));
@@ -125,6 +153,85 @@ describe('proxy — protected pages', () => {
       expect(res.status).toBe(200);
     }
   );
+});
+
+describe('proxy — two-factor verification', () => {
+  const enrolled = { id: 'user-1', factors: [{ status: 'verified' }] };
+
+  it.each(['/painel?aba=1', '/convite/abc', '/reset-password'])(
+    'asks for the code before %s when the session only has the password',
+    async (path) => {
+      mockUser = enrolled;
+      refreshedCookies = [ROTATED];
+      const res = await proxy(new NextRequest(`https://app.test${path}`));
+
+      const location = new URL(res.headers.get('location')!);
+      expect(location.pathname).toBe('/verificacao');
+      expect(location.searchParams.get('next')).toBe(path);
+      expect(res.cookies.get(ROTATED.name)?.value).toBe(ROTATED.value);
+    }
+  );
+
+  it('blocks private APIs but keeps public and integration ones open', async () => {
+    mockUser = enrolled;
+    const status = async (path: string) =>
+      (await proxy(new NextRequest(`https://app.test${path}`))).status;
+
+    expect(await status('/api/account/members')).toBe(403);
+    expect(await status('/api/v1/capi/events')).toBe(403);
+    expect(await status('/api/public/forms/x')).toBe(200);
+    expect(await status('/api/v1/contacts')).toBe(200);
+  });
+
+  it('lets a verified session through and never loops on /verificacao', async () => {
+    mockUser = enrolled;
+    const page = await proxy(new NextRequest('https://app.test/verificacao'));
+    expect(page.status).toBe(200);
+
+    mockAal = 'aal2';
+    const res = await proxy(new NextRequest('https://app.test/painel'));
+    expect(res.status).toBe(200);
+  });
+
+  it('treats an unfinished enrollment as not enrolled', async () => {
+    mockUser = { id: 'user-1', factors: [{ status: 'unverified' }] };
+    const res = await proxy(new NextRequest('https://app.test/painel'));
+    expect(res.status).toBe(200);
+  });
+
+  it.each([
+    ['owner', 'true', 307],
+    ['admin', 'true', 307],
+    ['agent', 'true', 200],
+    ['owner', '', 200],
+  ])(
+    'role %s without a device, REQUIRE_ADMIN_MFA=%s → %i',
+    async (role, flag, expected) => {
+      vi.stubEnv('REQUIRE_ADMIN_MFA', flag);
+      mockUser = { id: 'user-1' };
+      mockRole = role;
+      const res = await proxy(new NextRequest('https://app.test/painel'));
+      expect(res.status).toBe(expected);
+    }
+  );
+});
+
+describe('proxy — CAPTCHA frame', () => {
+  const csp = async (path: string) =>
+    (await proxy(new NextRequest(`https://app.test${path}`))).headers.get(
+      'content-security-policy'
+    );
+
+  it('only allows the Turnstile frame when the site key is set', async () => {
+    expect(await csp('/entrar')).toContain("frame-src 'none'");
+    vi.stubEnv('NEXT_PUBLIC_TURNSTILE_SITE_KEY', '1x0');
+    expect(await csp('/entrar')).toContain(
+      'frame-src https://challenges.cloudflare.com'
+    );
+    expect(await csp('/f/meu-form')).toContain(
+      'frame-src https://*.facebook.com'
+    );
+  });
 });
 
 describe('proxy — API request hardening', () => {

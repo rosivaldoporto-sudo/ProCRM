@@ -5,6 +5,7 @@ import { Roseta } from "@/components/layout/roseta";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { useCaptcha } from "@/components/auth/captcha";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -42,6 +43,10 @@ function LoginPageInner() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const captcha = useCaptcha();
+  // Set by /auth/callback after an e-mail confirmation link.
+  const notice = searchParams.get("aviso");
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -53,7 +58,7 @@ function LoginPageInner() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'same-origin',
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email, password, ...captcha.options }),
       });
     } catch {
       setError(t('unavailableError'));
@@ -62,13 +67,22 @@ function LoginPageInner() {
     }
 
     if (!response.ok) {
+      const { error: code } = (await response.json().catch(() => ({}))) as {
+        error?: string;
+      };
       setError(
         response.status === 429
           ? t('rateLimitError')
           : response.status >= 500
             ? t('unavailableError')
-            : t('invalidCredentials')
+            : code === 'captcha_failed'
+              ? t('captchaError')
+              : code === 'email_not_confirmed'
+                ? t('emailNotConfirmed')
+                : t('invalidCredentials')
       );
+      // The CAPTCHA token was spent on this attempt.
+      captcha.reset();
       setLoading(false);
       return;
     }
@@ -110,6 +124,22 @@ function LoginPageInner() {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleLogin} className="flex flex-col gap-4">
+            {!error && notice === 'email-confirmado' && (
+              <div
+                role="status"
+                className="rounded-lg border border-primary/20 bg-primary/10 px-4 py-3 text-sm text-foreground"
+              >
+                {t('emailConfirmed')}
+              </div>
+            )}
+            {!error && notice === 'link-invalido' && (
+              <div
+                role="alert"
+                className="rounded-lg border border-destructive/20 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+              >
+                {t('confirmationLinkInvalid')}
+              </div>
+            )}
             {error && (
               <div className="rounded-lg border border-destructive/20 bg-destructive/10 px-4 py-3 text-sm text-destructive">
                 {error}
@@ -154,9 +184,11 @@ function LoginPageInner() {
               />
             </div>
 
+            {captcha.field()}
+
             <Button
               type="submit"
-              disabled={loading}
+              disabled={loading || !captcha.ready}
               className="mt-2 h-12 w-full rounded-[16px] bg-primary text-base text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
             >
               {loading ? t('signingIn') : t('signIn')}

@@ -138,7 +138,10 @@ export default async function RootLayout({
             ia junto em toda página, inclusive no formulário público; o painel
             recebe o restante no próprio layout. */}
         <NextIntlClientProvider
-          messages={{ LoginPage: messages.LoginPage }}
+          messages={{
+            LoginPage: messages.LoginPage,
+            TwoFactor: messages.TwoFactor,
+          }}
           locale={locale}
         >
           <ThemeProvider>

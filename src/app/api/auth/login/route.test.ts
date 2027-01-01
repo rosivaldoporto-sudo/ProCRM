@@ -101,6 +101,46 @@ describe('POST /api/auth/login', () => {
     });
   });
 
+  it('forwards the CAPTCHA token', async () => {
+    await POST(
+      loginRequest({
+        email: 'user@example.com',
+        password: 'secret',
+        captchaToken: 'token-123',
+      })
+    );
+    expect(mocks.signInWithPassword).toHaveBeenCalledWith({
+      email: 'user@example.com',
+      password: 'secret',
+      options: { captchaToken: 'token-123' },
+    });
+  });
+
+  it('drops malformed CAPTCHA tokens', async () => {
+    for (const captchaToken of [{ a: 1 }, 'x'.repeat(2049)]) {
+      await POST(
+        loginRequest({ email: 'a@example.com', password: 'p', captchaToken })
+      );
+    }
+    for (const [args] of mocks.signInWithPassword.mock.calls) {
+      expect(args).not.toHaveProperty('options');
+    }
+  });
+
+  it.each(['captcha_failed', 'email_not_confirmed'])(
+    'tells the user how to recover from %s',
+    async (code) => {
+      mocks.signInWithPassword.mockResolvedValue({
+        error: { status: 400, code },
+      });
+      const response = await POST(
+        loginRequest({ email: 'user@example.com', password: 'secret' })
+      );
+      expect(response.status).toBe(403);
+      await expect(response.json()).resolves.toEqual({ error: code });
+    }
+  );
+
   it('preserves provider rate limits without exposing provider details', async () => {
     mocks.signInWithPassword.mockResolvedValue({
       error: { status: 429, code: 'over_request_rate_limit' },

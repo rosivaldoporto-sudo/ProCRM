@@ -1,5 +1,7 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
+import { hasVerifiedFactor, readAssuranceLevel } from '@/lib/auth/mfa';
+import { hasMinRole, isAccountRole } from '@/lib/auth/roles';
 
 export async function proxy(request: NextRequest) {
   const requestId = crypto.randomUUID();
@@ -27,6 +29,11 @@ export async function proxy(request: NextRequest) {
   // cobria o wasm. 'wasm-unsafe-eval' libera apenas a compilação de
   // WebAssembly; eval() e new Function() continuam bloqueados.
   const isPublicForm = request.nextUrl.pathname.startsWith('/f/');
+  // CAPTCHA das telas de acesso: o desafio da Cloudflare roda num iframe.
+  // O script dela não precisa de exceção, entra por 'strict-dynamic'.
+  const frameSources = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
+    ? 'https://challenges.cloudflare.com'
+    : "'none'";
   const csp = [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' 'wasm-unsafe-eval'${isDev ? " 'unsafe-eval'" : ''}`,
@@ -37,7 +44,7 @@ export async function proxy(request: NextRequest) {
     `connect-src 'self' https://*.supabase.co wss://*.supabase.co${isPublicForm ? ' https://*.facebook.net https://*.facebook.com' : ''}`,
     "worker-src 'self' blob:",
     "object-src 'none'",
-    isPublicForm ? 'frame-src https://*.facebook.com' : "frame-src 'none'",
+    `frame-src ${isPublicForm ? 'https://*.facebook.com' : frameSources}`,
     isPublicForm ? 'frame-ancestors *' : "frame-ancestors 'none'",
     "base-uri 'self'",
     "form-action 'self'",
@@ -202,24 +209,74 @@ export async function proxy(request: NextRequest) {
     '/contatos',
     '/funis',
     '/transmissoes',
+    '/avisos',
     '/automacoes',
     '/fluxos',
     '/formularios',
     '/notificacoes',
     '/agentes',
     '/configuracoes',
+    '/verificacao',
   ];
-  if (
-    !user &&
-    protectedPaths.some(
-      (path) =>
-        request.nextUrl.pathname === path ||
-        request.nextUrl.pathname.startsWith(`${path}/`)
-    )
-  ) {
+  const isProtectedPage = protectedPaths.some(
+    (path) => pathname === path || pathname.startsWith(`${path}/`)
+  );
+  if (!user && isProtectedPage) {
     const url = request.nextUrl.clone();
     url.pathname = '/entrar';
     return withRefreshedCookies(NextResponse.redirect(url));
+  }
+
+  // Verificação em duas etapas. Quem ativou e entrou só com a senha não usa
+  // nada do sistema até digitar o código; o banco repete a regra (migration
+  // 072), porque a API do Supabase também é acessível fora do app.
+  if (user && pathname !== '/verificacao') {
+    const redirectToVerification = () => {
+      const url = request.nextUrl.clone();
+      url.pathname = '/verificacao';
+      url.search = '';
+      url.searchParams.set('next', pathname + request.nextUrl.search);
+      return withRefreshedCookies(NextResponse.redirect(url));
+    };
+
+    if (hasVerifiedFactor(user)) {
+      // getUser() acima já validou este mesmo token no Supabase.
+      const { data } = await supabase.auth.getSession();
+      if (readAssuranceLevel(data.session?.access_token) !== 'aal2') {
+        const isPublicApi =
+          pathname.startsWith('/api/auth/') ||
+          pathname.startsWith('/api/public/') ||
+          isExternalIntegration;
+        if (pathname.startsWith('/api/') && !isPublicApi) {
+          return withRefreshedCookies(
+            NextResponse.json({ error: 'mfa_required' }, { status: 403 })
+          );
+        }
+        // Aceitar convite e trocar a senha também exigem o código.
+        if (
+          isProtectedPage ||
+          pathname.startsWith('/convite/') ||
+          pathname === '/reset-password'
+        ) {
+          return redirectToVerification();
+        }
+      }
+    } else if (isProtectedPage && process.env.REQUIRE_ADMIN_MFA === 'true') {
+      // Obriga proprietários e administradores a cadastrar um autenticador.
+      // Só nas telas: quem tem apenas a senha poderia cadastrar o próprio
+      // aparelho de qualquer forma, então barrar as APIs não protegeria mais.
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('account_role')
+        .eq('user_id', user.id)
+        .maybeSingle();
+      if (
+        isAccountRole(profile?.account_role) &&
+        hasMinRole(profile.account_role, 'admin')
+      ) {
+        return redirectToVerification();
+      }
+    }
   }
 
   // API routes that need auth (not webhooks)

@@ -10,6 +10,8 @@ import {
 
 const MAX_EMAIL_LENGTH = 254;
 const MAX_PASSWORD_LENGTH = 1024;
+// Turnstile documents 2048 as the longest token it issues.
+const MAX_CAPTCHA_LENGTH = 2048;
 
 function opaqueBucket(value: string): string {
   return createHash('sha256').update(value).digest('hex');
@@ -47,6 +49,11 @@ export async function POST(request: NextRequest) {
   const email =
     typeof input.email === 'string' ? input.email.trim().toLowerCase() : '';
   const password = typeof input.password === 'string' ? input.password : '';
+  const captchaToken =
+    typeof input.captchaToken === 'string' &&
+    input.captchaToken.length <= MAX_CAPTCHA_LENGTH
+      ? input.captchaToken
+      : '';
   if (
     !email ||
     !password ||
@@ -76,9 +83,25 @@ export async function POST(request: NextRequest) {
     return noStore(rateLimitResponse(credentialLimit));
   }
 
+  // Keep the public key here. Supabase skips the CAPTCHA for requests made
+  // with a secret/service_role key, so switching (e.g. to send
+  // Sb-Forwarded-For) would silently turn that protection off.
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { error } = await supabase.auth.signInWithPassword({
+    email,
+    password,
+    ...(captchaToken ? { options: { captchaToken } } : {}),
+  });
   if (error) {
+    // Neither reveals whether the account exists: the CAPTCHA is checked
+    // before the credentials, and an unconfirmed e-mail is only reported
+    // once the password has matched.
+    if (
+      error.code === 'captcha_failed' ||
+      error.code === 'email_not_confirmed'
+    ) {
+      return noStore(NextResponse.json({ error: error.code }, { status: 403 }));
+    }
     // Do not return provider messages: different details can expose whether
     // an account exists. Status/code are sufficient for operational logs.
     if (error.status === 429) {
